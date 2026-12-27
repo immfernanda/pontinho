@@ -1,4 +1,4 @@
-const C='pontinho10';
+const C='pontinho13';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icone192.png','icone512.png','lilita.woff2',...['unicornio','cogumelo','caveira','pao','leitora'].map(n=>'personagens/'+n+'.webp')])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
