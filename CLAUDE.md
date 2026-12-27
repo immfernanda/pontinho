@@ -36,7 +36,9 @@ O código com `window.claude`, `db` e `assets` só vale na versão que roda dent
 
 * `PERSO`: personagens desenhados em SVG. Cada função recebe `m`, verdadeiro quando a pessoa vai mal.
 * `RECS`: quais personagens de `PERSO` são imagem recortada. Eles saltam pela borda de cima da moldura. Para somar um: arquivo em `personagens/`, linha em `RECS` e em `PERSO`, nome na lista do `sw.js`.
-* `LEQUE` e `pintarInicio`: tela de abertura, com as cartas e o que cada personagem diz ao toque.
+* `LEQUE` e `pintarInicio`: abertura, com "Quem vai jogar?". `quem.sel` guarda quem está na mesa enquanto se escolhe, e fica `null` quando há partida para continuar.
+* `abrirPers`: folha que junta pessoa e personagem.
+* `boneco`, `solzao` e `COROA`: personagem solto, raios e coroa, usados na folha de pontos e no final (`por('fim', ...)`).
 * `JEITOS`: jeitos de jogar, com títulos e manias.
 * `TIPOS` e `ART`: cartas de fim de jogo e seus desenhos.
 * `FRASES` e `historia`: provocações e linha da carta.
