@@ -1,0 +1,70 @@
+// Partida de pontinho, sem tela e sem rede. O servidor vai usar este mesmo arquivo.
+// Quem joga so recebe visao(): a propria mao e a quantidade de cartas dos outros.
+import{REGRAS,embaralhar,distribuir,jogo,loucoComCoringa,encosta,plano,uso,soma,ehCoringa}from'./regras.mjs';
+
+export const nova=(pessoas,R=REGRAS,rnd)=>dar({regras:R,pessoas:pessoas.map(p=>({...p})),pontos:Object.fromEntries(pessoas.map(p=>[p.id,0])),rodadas:[],comeca:0},rnd);
+const vivos=e=>e.pessoas.filter(p=>e.pontos[p.id]<e.regras.limite).map(p=>p.id);
+const dar=(e,rnd)=>{
+  const ids=vivos(e),d=distribuir(ids.length,e.regras,rnd);
+  return Object.assign(e,{mesa:ids,vez:ids[e.comeca%ids.length],fase:'compra',turno:0,maos:Object.fromEntries(ids.map((x,i)=>[x,d.maos[i]])),vira:d.vira,monte:d.monte,lixo:[],jogos:[],multas:{},viraUsada:false,deve:null,ult:null,fim:null});
+};
+const erro=t=>{throw new Error(t)};
+// b: quem bateu, ou null quando alguem estourou na multa
+const encerra=(e,b)=>{
+  const p={};
+  if(b!==null)for(const x of e.mesa)if(x!==b){p[x]=soma(e.maos[x],e.vira,e.regras);e.pontos[x]+=p[x]}
+  const v=vivos(e),venceu=v.length===1?v[0]:v.length?null:b;
+  e.rodadas.push({b,p,multas:{...e.multas}});e.fim={b,p,multas:{...e.multas},maos:Object.fromEntries(e.mesa.map(x=>[x,e.maos[x]])),venceu};e.fase=venceu===null?'fim':'acabou';return e;
+};
+const pega=(e,id,cs)=>{const m=e.maos[id];if(!Array.isArray(cs)||!cs.length||new Set(cs).size!==cs.length||cs.some(c=>!m.includes(c)))erro('Essa carta não está na sua mão.');return m.filter(c=>!cs.includes(c))};
+
+// jogadas: {t:'monte'} {t:'lixo'} {t:'vira'} {t:'desce',cs} {t:'poe',j,cs} {t:'descarta',c} {t:'bate'} {t:'segue'}
+export const jogar=(e,id,j,rnd)=>{
+  if(j.t==='segue'){if(e.fase!=='fim')erro('A rodada não acabou.');e.comeca++;return dar(e,rnd)}
+  if(e.fase==='fim'||e.fase==='acabou')erro('A rodada acabou.');
+  if(id!==e.vez)erro('Não é a sua vez.');
+  const m=e.maos[id],V=e.vira,R=e.regras,mesa=e.jogos.map(g=>g.cs);
+  // do lixo, ou o vira para quem abre a rodada: so para descer na hora
+  if(j.t==='lixo'||j.t==='vira'){
+    if(e.fase!=='compra')erro('Você já comprou.');
+    if(j.t==='lixo'&&!e.lixo.length)erro('O lixo está vazio.');
+    if(j.t==='vira'&&(e.turno||e.viraUsada))erro('O vira é só para quem abre a rodada.');
+    const c=j.t==='lixo'?e.lixo.at(-1):V;
+    if(!uso(m,c,mesa,V,R))erro('Só pode pegar essa se for descer com ela agora.');
+    if(j.t==='lixo')e.lixo.pop();else e.viraUsada=true;
+    m.push(c);e.deve=c;e.fase='descarta';e.turno++;e.ult={id,t:j.t,c};return e;
+  }
+  if(j.t==='monte'){
+    if(e.fase!=='compra')erro('Você já comprou.');
+    // monte vazio: embaralha o lixo, menos a carta de cima
+    if(!e.monte.length){if(e.lixo.length<2)erro('Acabaram as cartas do monte.');const topo=e.lixo.pop(),s=new Set(e.lixo);e.monte=embaralhar(rnd).filter(c=>s.has(c));e.lixo=[topo]}
+    m.push(e.monte.pop());e.fase='descarta';e.turno++;e.ult={id,t:j.t,c:null};return e;
+  }
+  if(e.fase!=='descarta')erro('Compre uma carta primeiro.');
+  if(e.deve!==null&&j.t!=='bate'&&!(j.cs||[]).includes(e.deve))erro('Primeiro desça a carta que você pegou.');
+  if(j.t==='desce'){
+    const r=pega(e,id,j.cs),g=jogo(j.cs,V,R);
+    if(!g)erro('Isso não é um jogo. O coringa não pode ficar na ponta.');
+    if(loucoComCoringa(g)&&r.length>1)erro('Jogo louco com coringa, só para bater.');
+    e.maos[id]=r;e.deve=null;e.jogos.push({id,cs:g});e.ult={id,t:'desce',cs:g};return r.length?e:encerra(e,id);
+  }
+  if(j.t==='poe'){
+    const g=e.jogos[j.j]||erro('Esse jogo não está na mesa.'),r=pega(e,id,j.cs),k=encosta(g.cs,j.cs,V,R);
+    if(!k)erro('Não encaixa nesse jogo.');
+    g.cs=k;e.maos[id]=r;e.deve=null;e.ult={id,t:'poe',cs:[...j.cs]};return r.length?e:encerra(e,id);
+  }
+  if(j.t==='bate'){
+    const p=plano(m,mesa,V,R,e.deve)||erro('Ainda não dá para bater.');
+    p.poe.forEach(({j,cs})=>{e.jogos[j].cs=encosta(e.jogos[j].cs,cs,V,R)});p.desce.forEach(cs=>e.jogos.push({id,cs}));
+    if(p.c!==null)e.lixo.push(p.c);e.maos[id]=[];e.deve=null;e.ult={id,t:'bate',c:p.c};return encerra(e,id);
+  }
+  if(j.t!=='descarta')erro('Jogada desconhecida.');
+  const r=pega(e,id,[j.c]);
+  e.maos[id]=r;e.lixo.push(j.c);e.ult={id,t:'descarta',c:j.c};
+  if(!r.length)return encerra(e,id);
+  // largou o coringa sem bater: multa na hora
+  if(ehCoringa(j.c,V,R)){e.multas[id]=(e.multas[id]||0)+R.multaCoringa;e.pontos[id]+=R.multaCoringa;e.ult.multa=R.multaCoringa;if(vivos(e).length<2)return encerra(e,null)}
+  e.vez=e.mesa[(e.mesa.indexOf(id)+1)%e.mesa.length];e.fase='compra';return e;
+};
+
+export const visao=(e,id)=>({eu:id,pessoas:e.pessoas,pontos:e.pontos,limite:e.regras.limite,mesa:e.mesa,vez:e.vez,fase:e.fase,turno:e.turno,vira:e.vira,viraLivre:!e.turno&&!e.viraUsada,viraUsada:e.viraUsada,mao:e.maos[id]||[],cartas:Object.fromEntries(e.mesa.map(x=>[x,e.maos[x].length])),jogos:e.jogos,monte:e.monte.length,lixo:e.lixo.at(-1)??null,pilha:e.lixo.slice(-3),deve:e.deve,ult:e.ult,fim:e.fim,rodadas:e.rodadas});

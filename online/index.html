@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mesa de pontinho</title>
+<meta name="theme-color" content="#1f6f78">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<link rel="preload" href="../lilita.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" href="../icone180.png">
+<style>
+@font-face{font-family:Lilita;src:url(../lilita.woff2) format('woff2');font-display:swap}
+:root{color-scheme:light;--ink:#231a35;--cr:#fbf4e6;--sol:#f6cd5b;--co:#f0694d;--pe:#1f6f78;--li:#cbbcf0;--w:min(19vw,10.6svh,92px);--m:min(20.5vw,10.4svh,100px);--b:min(9.6vw,5.4svh,46px);--av:min(20vw,9.6svh,84px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:var(--pe)}
+body{margin:0;min-height:100svh;color:var(--ink);font:600 16px/1.4 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}p,h1,h2{margin:0}
+button{border:2px solid var(--ink);border-radius:14px;min-height:44px;padding:0 14px;background:#fff;font-weight:800;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+.g,h1,h2{font-family:Lilita,Archivo,sans-serif;font-weight:400;line-height:1}
+.go{font-family:Lilita,Archivo,sans-serif;font-weight:400;font-size:24px;background:var(--sol);border-width:3px;box-shadow:0 5px 0 var(--ink);min-height:54px}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.gr{font-family:Lilita,Archivo,sans-serif;color:var(--cr);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink);line-height:1;white-space:nowrap}
+.gr.v{color:var(--sol);rotate:2deg}
+main{max-width:520px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column}
+
+/* entrada */
+.entra{background:var(--li);max-width:none}.entra>*{width:100%;max-width:490px;margin-inline:auto}
+.entra h1{font-size:min(17vw,84px);text-align:center;rotate:-2deg;margin:16px 0 6px}
+.entra h2{text-align:center;font-size:24px;margin:14px auto}
+.entra input{width:100%;height:52px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:0 14px;font-weight:700}
+.quem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px auto 18px}
+.quem button{padding:3px;background:var(--cr);aspect-ratio:1;border-radius:16px}.quem img{display:block;width:100%;height:100%;object-fit:contain}
+.quem [aria-pressed=true]{background:var(--sol);border-width:4px}
+.pe{position:sticky;bottom:0;background:var(--li);padding:10px 0 4px}.pe .go{width:100%}.pe p{text-align:center;font-size:14px;margin-top:10px}
+
+/* mesa */
+.jogo{height:100svh;overflow:hidden;position:relative;isolation:isolate;max-width:none;padding-inline:0;background:radial-gradient(circle at 50% 44%,#2f8c96 0,#1f6f78 46%,#154f57 100%)}
+.jogo::before{content:"";position:absolute;z-index:-1;left:50%;top:44%;width:240vmax;height:240vmax;margin:-120vmax;background:repeating-conic-gradient(from 4deg,#0f3f4666 0 2.4deg,transparent 2.7deg 9deg,#0f3f4650 9.2deg 10.4deg,transparent 10.7deg 17deg);-webkit-mask:radial-gradient(circle,transparent 24vmax,#000 62vmax);mask:radial-gradient(circle,transparent 24vmax,#000 62vmax)}
+.jogo>*{width:100%;max-width:520px;margin-inline:auto;padding-inline:12px}
+.topo{display:flex;align-items:center;gap:8px;color:var(--cr)}.topo .g{font-size:24px;margin-right:auto;color:inherit}.topo button{min-height:38px;font-size:14px;color:var(--ink)}
+.cara{position:relative;flex:none;width:var(--av);height:calc(var(--av)*.92);border:4px solid var(--cr);outline:2.5px solid var(--ink);border-radius:20px;background:var(--co)}
+.cara img{position:absolute;inset:auto 0 0;width:100%;height:112%;object-fit:contain;object-position:50% 100%}
+.cara::before{content:"";position:absolute;inset:-22px;z-index:-1;background:var(--sol);clip-path:polygon(50% 0,58% 20%,75% 6%,74% 26%,96% 24%,82% 40%,100% 50%,82% 60%,96% 78%,74% 74%,75% 95%,58% 80%,50% 100%,42% 80%,25% 95%,26% 74%,4% 78%,18% 60%,0 50%,18% 40%,4% 24%,26% 26%,25% 6%,42% 20%);opacity:0;scale:.6;transition:.25s}
+.vez .cara::before{opacity:1;scale:1;animation:pulsa .8s infinite alternate}@keyframes pulsa{to{scale:1.1;rotate:5deg}}
+.pts,.qtd{position:absolute;z-index:2;border:2px solid var(--ink);border-radius:10px;padding:2px 7px;font:400 17px/1.1 Lilita;color:var(--ink)}
+.pts{right:-14px;bottom:-9px;background:var(--sol);rotate:4deg}.qtd{right:-14px;top:-8px;background:var(--cr);border-radius:5px;box-shadow:-3px 3px 0 -1px var(--cr),-3px 3px 0 1px var(--ink)}
+.outra{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;margin-top:12px;isolation:isolate}
+.balao{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:5px 11px;font-size:14px;line-height:1.2;width:fit-content}
+.verso{display:flex;justify-content:center;margin-top:7px;perspective:300px}.verso i{width:calc(var(--w)*.62);height:calc(var(--w)*.86);margin-left:calc(var(--w)*-.3);border-radius:6px;transform:rotateX(18deg)}.verso i:first-child{margin-left:0}
+.costas{display:block;border:2px solid var(--ink);background:repeating-linear-gradient(45deg,var(--co) 0 6px,#f58a72 6px 12px);box-shadow:inset 0 0 0 3px var(--cr)}
+.baixos{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:5px 9px;min-height:calc(var(--b)*1.4 + 12px);padding-block:5px}
+.baixos button{all:unset;display:flex;--w2:var(--b);padding:3px;border-radius:9px;cursor:pointer;touch-action:manipulation}.baixos .ct+.ct{margin-left:calc(var(--b)*-.42)}.baixos .ct{border-width:1.5px}
+.baixos .cabe{background:var(--sol);animation:pode .5s infinite alternate}.baixos button:focus-visible{outline:3px solid var(--sol)}
+.baixos p{font-size:13px;color:#ffffffa8;align-self:center}
+.meio{flex:1;display:grid;place-items:center;min-height:0;position:relative}
+.anel{position:absolute;width:min(98vw,52svh,470px);aspect-ratio:1.5;left:50%;top:50%;translate:-50% -50%;opacity:.9;pointer-events:none;overflow:visible}
+.trio{position:relative;z-index:1;display:flex;align-items:center;gap:min(5vw,24px)}
+.pilha{display:grid;justify-items:center;gap:6px;color:var(--cr);font-size:13.5px;font-weight:800;text-align:center;line-height:1.1}
+.pilha>button{all:unset;position:relative;cursor:pointer;display:block;width:var(--m);height:calc(var(--m)*1.4);border-radius:11px;touch-action:manipulation}.pilha>button:focus-visible{outline:3px solid var(--sol);outline-offset:3px}
+.pilha .costas{width:100%;height:100%;border-radius:11px;box-shadow:inset 0 0 0 4px var(--cr),0 3px 0 var(--cr),0 5px 0 var(--ink),0 8px 0 var(--cr),0 10px 0 var(--ink)}
+.pilha .ct{--w2:var(--m);position:absolute;inset:0}.lx .ct:nth-last-child(3){rotate:-13deg}.lx .ct:nth-last-child(2){rotate:9deg}.lx .ct:last-child{rotate:-2deg}.lx .cai{animation:joga .35s cubic-bezier(.3,1.3,.5,1)}@keyframes joga{from{transform:translateY(120px) rotate(50deg);opacity:0}}
+.vazio{position:absolute;inset:0;border:2.5px dashed #ffffff90;border-radius:11px}
+.pode{animation:pode 1s infinite alternate ease-in-out}@keyframes pode{to{transform:translateY(-6px)}}
+.usou .ct{opacity:.45}.qc{display:flex;align-items:center;gap:3px;background:var(--sol);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:1px 7px;font:400 16px/1.2 Lilita}.qc svg{width:13px}
+.meio .pilha>b{font-weight:800}
+
+/* carta */
+.ct{--l:var(--w2,var(--w));position:relative;display:block;flex:none;width:var(--l);height:calc(var(--l)*1.4);padding:0;min-height:0;border:2px solid var(--ink);border-radius:calc(var(--l)*.15);background:var(--cr);color:var(--ink);overflow:hidden;transition:transform .14s}
+.ct.r{color:#d8432a}.ct.cor{background:var(--sol)}
+.ct b{position:absolute;left:8%;top:5%;font:400 calc(var(--l)*.4)/.9 Lilita;letter-spacing:-.04em}
+.ct svg{position:absolute;fill:currentColor}.ct .p{left:9%;top:34%;width:23%}.ct .m{right:7%;bottom:6%;width:52%}
+.ct img{position:absolute;right:-6%;bottom:0;width:86%;height:62%;object-fit:contain;object-position:100% 100%}
+.mao{display:flex;justify-content:center;padding-top:26px!important;padding-bottom:14px!important}
+.mao .ct{overflow:visible;box-shadow:-2px 0 0 #231a3530;transform:translateY(calc(var(--k)*var(--k)*.55px)) rotate(calc(var(--k)*1.3deg));transform-origin:50% 130%}.mao .ct+.ct{margin-left:min(5px,calc((min(100vw,520px) - 34px - var(--w))/var(--n) - var(--w)))}
+.mao .ct[data-j]::after{content:"";position:absolute;inset:-9px 1px auto;height:6px;border-radius:9px;border:1.5px solid var(--ink);background:var(--gj)}
+.mao .nova{box-shadow:0 0 0 3px var(--sol);animation:cai .35s cubic-bezier(.3,1.5,.5,1)}
+.mao .ct[aria-pressed=true]{transform:translateY(-20px) rotate(calc(var(--k)*1.3deg));box-shadow:0 0 0 3px #fff}
+@keyframes cai{from{transform:translateY(-90px) rotate(14deg);opacity:0}}
+.eu{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;color:var(--cr);isolation:isolate}.eu .cara{--av:58px;border-width:3px;border-radius:15px;background:var(--li)}.eu .cara::before{inset:-16px}
+.eu .g{font-size:20px}.eu p{font-size:14px;line-height:1.2}.eu button{color:var(--ink);font-size:13.5px;min-height:40px;padding:0 10px}
+.acoes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:9px}.acoes .go{font-size:21px;padding:0 6px}.acoes .li{background:var(--li)}.bate{background:var(--co);animation:brilha .5s infinite alternate}@keyframes brilha{to{background:var(--sol)}}
+@media(max-height:680px){.jogo{padding-top:6px;padding-bottom:8px}.outra{margin-top:8px}.eu p,.balao{display:none}.eu .cara{--av:44px}.topo button{min-height:34px}.eu button{min-height:34px}.go{min-height:46px}.mao{padding-top:22px!important}.pilha{font-size:12px}}
+
+/* fim da rodada */
+.placa{position:relative;isolation:isolate;overflow:hidden;margin:0 calc(50% - 50vw);background:var(--co);border-block:3px solid var(--ink);display:flex;flex-direction:column;align-items:center;padding:20px 14px 0;margin-top:10px}
+.sol{position:absolute;z-index:-1;left:50%;top:60%;width:260vmax;height:260vmax;margin:-130vmax;border-radius:50%;background:repeating-conic-gradient(rgb(255 246 228/.4) 0 11deg,transparent 11.3deg 22.2deg,rgb(255 246 228/.4) 22.5deg);animation:roda 22s linear infinite}@keyframes roda{to{rotate:360deg}}
+.placa .gr{font-size:min(14vw,68px);rotate:-3deg}.placa .gr.v{font-size:min(12vw,58px);rotate:2deg}
+.placa img{display:block;height:min(30svh,250px);max-width:88vw;object-fit:contain;object-position:50% 100%;margin-top:14px;animation:chega .6s cubic-bezier(.3,1.5,.5,1)}@keyframes chega{from{transform:translateY(40%) scale(.6)}}
+.res{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:11px 12px;margin-top:12px}
+.res header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.res .g{font-size:20px}
+.res p{font-size:14px;margin:8px 0 6px}
+.fila{display:flex;flex-wrap:wrap;gap:8px 12px}.fila span{display:flex;--w2:min(10.6vw,50px)}.fila span .ct+.ct{margin-left:calc(var(--w2)*-.3)}
+.fila .solta{padding:4px;margin:-4px;border-radius:12px;background:#f7c7bb}
+.fimb{margin-top:16px}
+#clarao{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;background:var(--co);isolation:isolate;overflow:hidden;animation:abre 1.8s both}
+#clarao .gr{font-size:min(19vw,92px);rotate:-3deg}#clarao .gr.v{font-size:min(15vw,72px);rotate:2deg}#clarao img{height:min(42svh,340px);max-width:90vw;object-fit:contain;margin-top:18px}
+@keyframes abre{0%{clip-path:circle(0 at 50% 55%)}22%,82%{clip-path:circle(80% at 50% 55%)}100%{clip-path:circle(0 at 50% 55%)}}
+dialog{border:2px solid var(--ink);border-radius:24px;padding:20px;width:min(440px,calc(100% - 24px));color:var(--ink)}dialog::backdrop{background:#231a35c4}dialog h2{font-size:26px;margin-bottom:10px}dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin:7px 0}dialog button{width:100%}
+#aviso{position:fixed;z-index:30;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));translate:-50%;width:max-content;max-width:90vw;background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-weight:800}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#aviso{top:calc(8px + env(safe-area-inset-top))!important;bottom:auto!important;pointer-events:none;z-index:6}
+.baixos{position:relative;z-index:1}.acoes .go{white-space:nowrap}
+</style>
+</head>
+<body>
+<main id="tela"></main>
+<div id="aviso" role="status" hidden></div>
+<dialog id="regras"><h2>Regras da casa</h2><ul>
+<li>Nove cartas, dois baralhos, sem os coringas impressos.</li>
+<li>Coringa: o número seguinte ao vira, na cor oposta. Virou 5 vermelho, coringa é o 6 preto. Um por jogo.</li>
+<li>Sequência: três ou mais do mesmo naipe. O coringa fica sempre no meio, nunca na ponta.</li>
+<li>Jogo louco: três cartas iguais de naipes diferentes. Com coringa, só para bater.</li>
+<li>Compre do monte. Do lixo, só se descer com aquela carta na hora.</li>
+<li>Quem abre a rodada pode usar o vira, também para descer na hora.</li>
+<li>Desça quando quiser, ou segure. Dá para encostar cartas em qualquer sequência da mesa.</li>
+<li>Bate quem fica sem carta. Os outros somam a mão inteira.</li>
+<li>Número vale o número, ás vale 1, figura 10, coringa 15.</li>
+<li>Largou o coringa no lixo sem bater: 30 pontos na hora.</li>
+<li>Chegou a 100, está fora.</li>
+</ul><button onclick="this.closest('dialog').close()">Entendi</button></dialog>
+<script type="module">
+import{n,s,ehCoringa,montar,vermelha,jogo,encosta,plano,uso,loucoComCoringa,valor}from'./regras.mjs';
+import{nova,jogar,visao}from'./partida.mjs';
+import{robo}from'./robo.mjs';
+const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const GENTE=['unicornio','cogumelo','caveira','pao','leitora','mago','chippig','minhoca','aranha','zumbi','goblin','broto','helice','rato','robo','broco','astro','skate','torrada','gato','olho','cartola','coruja','drago'];
+const PATH=['M12 21C3 14 1 10 3 6c2-4 7-3 9 1 2-4 7-5 9-1 2 4 0 8-9 15Z','M12 1l8 11-8 11-8-11Z','M12 1c8 7 10 10 9 14-1 3-5 4-8 1l2 7H9l2-7c-3 3-7 2-8-1-1-4 1-7 9-14Z','M12 2a5 5 0 0 1 4 8 5 5 0 1 1-3 7l2 6H9l2-6a5 5 0 1 1-3-7 5 5 0 0 1 4-8Z'];
+const NOME=['','Ás',2,3,4,5,6,7,8,9,10,'Valete','Dama','Rei'],NAIPE=['copas','ouros','espadas','paus'],LETRA={1:'A',11:'J',12:'Q',13:'K'},FIG={11:'pao',12:'leitora',13:'caveira'},CORJ=['#f6cd5b','#f49ac1','#9fd3e6'];
+const img=k=>`<img src="../personagens/${k}.webp" alt="" draggable="false">`;
+const naipe=(c,k)=>`<svg class="${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[s(c)]}"/></svg>`;
+const dizer=c=>`${NOME[n(c)]} de ${NAIPE[s(c)]}`;
+const carta=(c,vira,tag='span',at='',k='')=>{const w=vira!=null&&ehCoringa(c,vira);return `<${tag} class="ct ${vermelha(c)?'r':''} ${w?'cor':''} ${k}" ${at} aria-label="${dizer(c)}${w?', coringa':''}"${tag==='span'?' role="img"':''}><b>${LETRA[n(c)]||n(c)}</b>${naipe(c,'p')}${w?img('unicornio'):FIG[n(c)]?img(FIG[n(c)]):naipe(c,'m')}</${tag}>`};
+
+const CH='pontinho_mesa';let E=null,sel=new Set(),caiu=null,novaC=null,ordem='naipe',fala='',rel=0,eu={nome:'',p:'unicornio'};
+// aproveita nome e personagem do placar, so para leitura
+try{const d=JSON.parse(localStorage.pontinho||'{}').conf?.jogadores?.[0];if(d){eu.nome=d.nome||'';const k=(d.img||'').slice(2);if(GENTE.includes(k))eu.p=k}}catch{}
+try{const d=JSON.parse(localStorage[CH]||'null');if(d){E=d.E?.jogos?d.E:null;eu=d.eu||eu;ordem=d.ordem||ordem}}catch{}
+const salva=()=>{try{localStorage[CH]=JSON.stringify({E,eu,ordem})}catch{}};
+const aviso=t=>{$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>$('aviso').hidden=true,2200)};
+const sorte=a=>a[Math.floor(Math.random()*a.length)];
+const FALA={vez:['Vai, eu tenho o dia todo.','Pensa com carinho.','Essa carta é boa. Para mim.','Sem pressa. Mentira.'],monte:['Comprei. Sem comentários.','Olha só o que veio.','Hum. Interessante.'],lixo:['Obrigado pelo presente.','Era essa mesmo.','Seu lixo, meu luxo.'],vira:['O vira é meu.'],desce:['Olha que lindo.','Desci. E agora?'],poe:['Cabe mais uma.','Encostei, com licença.'],inicio:['Cartas na mesa.','Nem embaralhei direito.']};
+
+function entrada(){
+  document.title='Mesa de pontinho';
+  $('tela').className='entra';
+  $('tela').innerHTML=`<h1 class="gr">Pontinho</h1><h2>Quem é você?</h2><input id="nome" maxlength="16" autocomplete="off" placeholder="Seu nome" aria-label="Seu nome" value="${esc(eu.nome)}"><div class="quem">${GENTE.map(k=>`<button data-p="${k}" aria-pressed="${k===eu.p}" aria-label="${k}">${img(k)}</button>`).join('')}</div><div class="pe"><button class="go" data-a="jogar">Sentar à mesa</button><p>Por enquanto, contra o robô.</p></div>`;
+}
+function comecar(){
+  eu.nome=($('nome')?.value||eu.nome).trim()||'Você';
+  E=nova([{id:'eu',nome:eu.nome,p:eu.p},{id:'robo',nome:'Robô',p:sorte(GENTE.filter(k=>k!==eu.p))}]);fala=sorte(FALA.inicio);sel.clear();novaC=null;salva();pintar();scrollTo(0,0);
+}
+const P=id=>E.pessoas.find(p=>p.id===id);
+const cara=(id,q)=>`<span class="cara">${img(P(id).p)}${q?`<span class="qtd" aria-label="${q} cartas">${q}</span>`:''}<span class="pts" aria-label="${E.pontos[id]} pontos">${E.pontos[id]}</span></span>`;
+const ANEL='<svg class="anel" viewBox="0 0 300 200" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M40 62C76 14 206 6 254 60M260 138C224 186 94 194 46 140" stroke="#231a35" stroke-width="15"/><path d="M40 62C76 14 206 6 254 60M260 138C224 186 94 194 46 140" stroke="#f6cd5b" stroke-width="8"/></g><path d="M236 62l34 18 4-38ZM64 138l-34-18-4 38Z" fill="#f6cd5b" stroke="#231a35" stroke-width="4" stroke-linejoin="round"/></svg>';
+const juntos=cs=>cs.map(c=>carta(c,E.vira)).join('');
+const baixos=(V,meus,cs)=>{const l=V.jogos.map((g,j)=>[g,j]).filter(([g])=>(g.id==='eu')===meus);
+  return `<section class="baixos" aria-label="${meus?'Seus jogos na mesa':'Jogos do outro lado'}">${l.map(([g,j])=>`<button data-m="${j}" class="${cs.length&&encosta(g.cs,cs,V.vira)?'cabe':''}" aria-label="Jogo na mesa: ${g.cs.map(dizer).join(', ')}">${juntos(g.cs)}</button>`).join('')}</section>`};
+
+// jogos da mao que ja podem descer
+const prontos=(V,M)=>M.jogos.filter(g=>!loucoComCoringa(g)||V.mao.length-g.length<2);
+function pintar(){
+  clearTimeout(rel);if(!E)return entrada();fala=fala||sorte(FALA.inicio);
+  const V=visao(E,'eu');if(V.fim)return resultado(V);
+  sel.forEach(c=>V.mao.includes(c)||sel.delete(c));
+  const outra=V.mesa.find(x=>x!=='eu'),minha=V.vez==='eu',compra=minha&&V.fase==='compra',desc=minha&&V.fase==='descarta',mesa=V.jogos.map(g=>g.cs),S=[...sel];
+  const M=montar(V.mao,V.vira),gj=new Map();M.jogos.forEach((g,i)=>g.forEach(c=>gj.set(c,i)));
+  const resto=[...M.resto].sort(ordem==='naipe'?(a,b)=>s(a)-s(b)||n(a)-n(b):(a,b)=>n(a)-n(b)||s(a)-s(b)),mao=[...M.jogos.flat(),...resto];
+  const bate=desc&&plano(V.mao,mesa,V.vira,undefined,V.deve),g=S.length>2&&jogo(S,V.vira),desceS=desc&&g&&(!loucoComCoringa(g)||V.mao.length-S.length<2),cabe=desc&&S.length&&mesa.some(x=>encosta(x,S,V.vira));
+  const doLixo=compra&&V.lixo!==null&&uso(V.mao,V.lixo,mesa,V.vira),doVira=compra&&V.viraLivre&&uso(V.mao,V.vira,mesa,V.vira),pr=prontos(V,M);
+  const cor=[...Array(52).keys()].filter(c=>ehCoringa(c,V.vira)),meio=(mao.length-1)/2;
+  const tit=compra?'Sua vez!':desc?(V.deve!==null?'Desça com ela':bate?'Dá para bater!':'Descarte uma'):'Vez de '+esc(P(V.vez).nome);
+  const dica=compra?(doLixo?'A do lixo serve. Ou compre do monte.':doVira?'Você abre: o vira serve.':'Compre do monte.'):desc?(cabe?'Toque no jogo que brilha.':desceS?'Pode descer esse jogo.':V.deve!==null?'A carta pega tem que descer agora.':bate?'É só tocar em Bater.':pr.length?'Tem jogo pronto. Desce ou segura?':'Toque na carta que sai.'):'Segura a ansiedade.';
+  $('tela').className='jogo';
+  $('tela').innerHTML=`<div class="topo"><span class="g">Pontinho</span><button data-a="regras">Regras</button><button data-a="sair">Sair</button></div>
+  <section class="outra ${minha?'':'vez'}">${cara(outra,V.cartas[outra])}<div><p class="balao">${esc(fala)}</p><div class="verso" aria-hidden="true">${'<i class="costas"></i>'.repeat(V.cartas[outra])}</div></div></section>
+  ${baixos(V,false,desc?S:[])}
+  <section class="meio">${ANEL}<div class="trio">
+    <div class="pilha"><button data-a="monte" class="${compra?'pode':''}" aria-label="Comprar do monte"><span class="costas"></span></button><b style="margin-top:9px">Monte</b></div>
+    <div class="pilha lx"><button data-a="lixo" class="${doLixo?'pode':''}" aria-label="${V.lixo===null?'Lixo vazio':'Lixo: '+dizer(V.lixo)}">${V.lixo===null?'<span class="vazio"></span>':V.pilha.map((c,i)=>carta(c,V.vira,'span','',i===V.pilha.length-1&&c===caiu?'cai':'')).join('')}</button><b>Lixo</b></div>
+    <div class="pilha ${V.viraUsada?'usou':''}"><button data-a="vira" class="${doVira?'pode':''}" aria-label="Vira: ${dizer(V.vira)}">${carta(V.vira,null)}</button><span class="qc" aria-label="Coringa: ${cor.map(dizer).join(' e ')}">${LETRA[n(cor[0])]||n(cor[0])}${cor.map(c=>`<svg viewBox="0 0 24 24" fill="${vermelha(c)?'#d8432a':'#231a35'}"><path d="${PATH[s(c)]}"/></svg>`).join('')}</span></div>
+  </div></section>
+  ${baixos(V,true,desc?S:[])}
+  <section class="eu ${minha?'vez':''}">${cara('eu')}<div><div class="g">${tit}</div><p>${dica}</p></div><button data-a="ordem">Por ${ordem==='naipe'?'número':'naipe'}</button></section>
+  <section class="mao" style="--n:${Math.max(1,mao.length-1)}" aria-label="Sua mão">${mao.map((c,i)=>carta(c,V.vira,'button',`data-c="${c}" aria-pressed="${sel.has(c)}" style="--k:${i-meio};${gj.has(c)?`--gj:${CORJ[gj.get(c)%3]}`:''}"${gj.has(c)?' data-j':''}`,c===novaC?'nova':'')).join('')}</section>
+  <div class="acoes"><button class="go" data-a="descarta" ${desc&&S.length===1&&V.deve===null?'':'disabled'}>Descartar</button>${desceS?'<button class="go li" data-a="desce">Descer jogo</button>':pr.length&&V.deve===null?'<button class="go li" data-a="separa">Separar</button>':''}${bate?'<button class="go bate" data-a="bate">Bater!</button>':''}</div>`;
+  caiu=null;if(!minha)rel=setTimeout(vezRobo,V.fase==='compra'?1000:1200);
+}
+function depois(){novaC=null;salva();E.fim?bateu():pintar()}
+function vezRobo(){
+  const q=E.vez,j=robo(visao(E,q));jogar(E,q,j);
+  if(!E.fim){fala=E.ult.multa?'Larguei o coringa. Que burrice.':sorte(FALA[j.t==='descarta'?'vez':j.t]);if(j.t==='descarta')caiu=j.c;if(j.t==='desce'||j.t==='poe')aviso(P(q).nome+(j.t==='desce'?' desceu um jogo':' encostou na mesa'));if(E.ult.multa)aviso('Coringa no lixo: 30 para '+P(q).nome)}
+  depois();
+}
+function bateu(){
+  salva();sel.clear();novaC=null;if(E.fim.b===null){pintar();scrollTo(0,0);return}
+  const p=P(E.fim.b),d=document.createElement('div');d.id='clarao';
+  d.innerHTML=`<i class="sol"></i><div class="gr">${esc(p.nome)}</div><div class="gr v">bateu!</div>${img(p.p)}`;document.body.append(d);
+  setTimeout(()=>{pintar();scrollTo(0,0)},450);setTimeout(()=>d.remove(),matchMedia('(prefers-reduced-motion:reduce)').matches?900:1800);
+}
+function resultado(V){
+  const F=V.fim,fim=V.fase==='acabou',g=P(fim?F.venceu:F.b);
+  $('tela').className='';
+  $('tela').innerHTML=`<div class="topo"><span class="g">Pontinho</span><button data-a="regras">Regras</button><button data-a="sair">Sair</button></div>
+  <section class="placa"><i class="sol"></i><div class="gr">${esc(g.nome)}</div><div class="gr v">${fim?'venceu!':'bateu!'}</div>${img(g.p)}</section>
+  <button class="go fimb" data-a="${fim?'denovo':'segue'}">${fim?'Jogar de novo':'Próxima rodada'}</button>
+  ${V.mesa.map(x=>{const j=V.jogos.filter(k=>k.id===x),m=[...F.maos[x]].sort((a,b)=>valor(b,V.vira)-valor(a,V.vira));return `<section class="res"><header><span class="g">${esc(P(x).nome)}</span><b>${x===F.b?'bateu':'+'+(F.p[x]||0)}${F.multas[x]?`, multa ${F.multas[x]}`:''}, total ${V.pontos[x]}</b></header>${m.length?`<p>Ficou na mão</p><div class="fila"><span class="solta">${juntos(m)}</span></div>`:''}${j.length?`<p>Desceu</p><div class="fila">${j.map(k=>`<span>${juntos(k.cs)}</span>`).join('')}</div>`:''}</section>`}).join('')}`;
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a;
+  try{
+    if(b.dataset.p){eu.nome=$('nome').value;eu.p=b.dataset.p;document.querySelectorAll('.quem button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+    else if(b.dataset.c){const c=+b.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);pintar()}
+    else if(b.dataset.m){if(!sel.size)throw new Error('Escolha na mão a carta para encostar.');jogar(E,'eu',{t:'poe',j:+b.dataset.m,cs:[...sel]});sel.clear();depois()}
+    else if(a==='jogar'||a==='denovo')comecar();
+    else if(a==='regras')$('regras').showModal();
+    else if(a==='sair'){if(E.fase==='acabou'||confirm('Sair desta partida? Ela será apagada.')){E=null;salva();pintar();scrollTo(0,0)}}
+    else if(a==='ordem'){ordem=ordem==='naipe'?'valor':'naipe';salva();pintar()}
+    else if(a==='monte'||a==='lixo'||a==='vira'){
+      if(a==='vira'&&(E.vez!=='eu'||E.fase!=='compra'))return;
+      const antes=new Set(E.maos.eu);jogar(E,'eu',{t:a});novaC=E.maos.eu.find(c=>!antes.has(c));sel.clear();
+      // pegou para usar: ja deixa escolhido o que desce com ela
+      if(a!=='monte')uso(E.maos.eu,novaC,E.jogos.map(g=>g.cs),E.vira)?.cs?.forEach(c=>sel.add(c));
+      salva();pintar()}
+    else if(a==='separa'){const V=visao(E,'eu'),pr=prontos(V,montar(V.mao,V.vira)),k=pr.findIndex(g=>g.length===sel.size&&g.every(c=>sel.has(c)));sel=new Set(pr[(k+1)%pr.length]);pintar()}
+    else if(a==='desce'){jogar(E,'eu',{t:a,cs:[...sel]});sel.clear();depois()}
+    else if(a==='descarta'){const c=[...sel][0];jogar(E,'eu',{t:a,c});sel.clear();caiu=c;if(E.ult.multa)aviso('Era o coringa! Mais 30 para você.');depois()}
+    else if(a==='bate'){jogar(E,'eu',{t:a});bateu()}
+    else if(a==='segue'){jogar(E,'eu',{t:a});fala=sorte(FALA.inicio);salva();pintar();scrollTo(0,0)}
+  }catch(x){aviso(x.message)}
+});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+pintar();
+</script>
+</body>
+</html>
