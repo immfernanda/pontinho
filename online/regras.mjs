@@ -1,6 +1,6 @@
 // Regras do pontinho, sem tela e sem rede. Serve para o servidor e para as contas.
 // Base: regra da Copag, com o coringa da casa. O que muda de casa para casa fica em REGRAS.
-export const REGRAS={cartas:9,limite:100,coringa:'corOposta',maxCoringaPorJogo:1,asDepoisDoRei:true,valorCoringa:15,valorAs:1,valorFigura:10,multaCoringa:30};
+export const REGRAS={cartas:9,limite:100,coringa:'corOposta',maxCoringaPorJogo:1,asDepoisDoRei:true,valorCoringa:15,valorAs:15,valorFigura:10,multaCoringa:30};
 export const NAIPES=['copas','ouros','espadas','paus'];
 
 // carta: 0 a 103. n: 1 (as) a 13 (rei), s: naipe, dois baralhos
@@ -50,7 +50,7 @@ export const louco=g=>g.length===3&&n(g[0])===n(g[1]);
 export const loucoComCoringa=g=>louco(g)&&n(g[2])!==n(g[0]);
 export const soma=(mao,vira,R=REGRAS)=>mao.reduce((a,c)=>a+valor(c,vira,R),0);
 
-// Melhor arrumacao da mao: menos cartas soltas e, no empate, menos pontos soltos.
+// Melhor arrumacao da mao: menos cartas soltas e, no empate, menos pontos soltos, sem gastar coringa a toa.
 export const montar=(mao,vira,R=REGRAS)=>{
   const N=mao.length,T=1<<N,J=[],bits=new Uint8Array(T);
   for(let b=1;b<T;b++)bits[b]=bits[b>>1]+(b&1);
@@ -58,7 +58,7 @@ export const montar=(mao,vira,R=REGRAS)=>{
   const memo=new Array(T);
   const rec=b=>{
     if(!b)return{f:0,p:0,j:[]};if(memo[b])return memo[b];
-    const i=31-Math.clz32(b),r=rec(b&~(1<<i));let m={f:r.f+1,p:r.p+valor(mao[i],vira,R),j:r.j};
+    const i=31-Math.clz32(b),r=rec(b&~(1<<i));let m={f:r.f+1,p:r.p+(ehCoringa(mao[i],vira,R)?0:valor(mao[i],vira,R)),j:r.j};
     for(const[x,g]of J)if(x>>i&1&&(x&b)===x){const y=rec(b&~x);if(y.f<m.f||y.f===m.f&&y.p<m.p)m={f:y.f,p:y.p,j:[...y.j,g]}}
     return memo[b]=m;
   };

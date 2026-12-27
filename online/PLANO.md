@@ -14,11 +14,11 @@ Vêm de quem joga; a base é a [Copag](https://www.copagloja.com.br/regras-jogos
 * Quem abre a rodada pode usar o vira no lugar da compra, também para descer na hora.
 * Desce quando quiser, ou segura. Dá para encostar cartas em sequência de qualquer pessoa.
 * Bate quem fica sem carta, com ou sem descarte. Quem perde soma a mão inteira.
-* Pontos: número vale o número, figura 10, coringa 15. Largar o coringa no lixo sem bater custa 30 na hora.
+* Pontos: número vale o número, figura 10, ás e coringa 15. Largar o coringa no lixo sem bater custa 30 na hora.
 
 ### Suposições a confirmar
 
-* Ás vale 1 na soma. Antes do 2 ou depois do rei na sequência.
+* Na sequência, o ás entra antes do 2 ou depois do rei.
 * A obrigação de descer vale para o lixo e o vira, não para o monte.
 * Não se encosta uma quarta carta no jogo louco.
 * A multa pode eliminar. Aí a partida acaba na hora.
