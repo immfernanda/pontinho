@@ -2,26 +2,26 @@
 
 Estado: motor de regras e mesa contra o robô prontos, em `/online/`. Falta criar a conta do servidor e ligar duas pessoas.
 
-## Regras de partida
+## Regras da casa
 
-Fonte principal: [Copag](https://www.copagloja.com.br/regras-jogos/pontinho). Em `regras.mjs`, `REGRAS` guarda os números que variam.
+Vêm de quem joga; a base é a [Copag](https://www.copagloja.com.br/regras-jogos/pontinho). Números que variam ficam em `REGRAS`, no `regras.mjs`.
 
-* Dois baralhos de 52, sem os curingas impressos. Nove cartas para cada pessoa.
-* Uma carta é virada. O coringa é a carta seguinte a ela, nos dois naipes da cor oposta: vira 5 vermelho, coringa 6 preto. São quatro no baralho. Depois do rei vem o ás. Regra da casa, confirmada.
-* Trinca: mesmo valor, naipes diferentes. Sequência: três ou mais do mesmo naipe. O ás vale antes do 2 ou depois do rei.
-* Na vez: compra do monte ou a última do lixo, depois descarta uma.
-* Pontos: 2 a 10 pelo número, figuras 10, ás 15, coringa 20.
-* Bater fora da vez é permitido pela Copag. Descer jogos na mesa também.
-* A Copag fala em três a oito pessoas. Com duas funciona nas simulações.
+* Dois baralhos, sem os curingas impressos. Nove cartas para cada pessoa.
+* Coringa: a carta seguinte ao vira, nos dois naipes da cor oposta. Vira 5 vermelho, coringa 6 preto. São quatro. Um por jogo.
+* Sequência: três ou mais do mesmo naipe. O coringa fica no meio, nunca na ponta.
+* Jogo louco: três cartas de mesmo valor e naipes diferentes. Com coringa, só desce para bater.
+* Na vez: compra do monte. Do lixo, só se descer com aquela carta na hora, em jogo novo ou encostando.
+* Quem abre a rodada pode usar o vira no lugar da compra, também para descer na hora.
+* Desce quando quiser, ou segura. Dá para encostar cartas em sequência de qualquer pessoa.
+* Bate quem fica sem carta, com ou sem descarte. Quem perde soma a mão inteira.
+* Pontos: número vale o número, figura 10, coringa 15. Largar o coringa no lixo sem bater custa 30 na hora.
 
-### A confirmar com quem joga
+### Suposições a confirmar
 
-Enquanto não há resposta, a mesa usa o que está entre parênteses.
-
-1. Desce jogo na mesa durante a rodada ou só mostra tudo ao bater? (só ao bater)
-2. Quem perde soma a mão inteira ou só as cartas que ficaram fora de jogo? (só as soltas)
-3. Pode pegar do lixo a qualquer hora ou só para bater? (a qualquer hora)
-4. Quantos coringas cabem em um jogo? Há quem só aceite coringa em sequência. (um por jogo, em trinca ou sequência)
+* Ás vale 1 na soma. Antes do 2 ou depois do rei na sequência.
+* A obrigação de descer vale para o lixo e o vira, não para o monte.
+* Não se encosta uma quarta carta no jogo louco.
+* A multa pode eliminar. Aí a partida acaba na hora.
 
 ## Probabilidade
 
@@ -34,11 +34,10 @@ O baralho é embaralhado no servidor, com sorteio seguro e sem vício. Nada é a
 | Começar com dois | 3,6% |
 | Uma carta exata que você quer, com uma cópia fora, estar na outra mão | 9,6% |
 | A mesma, com as duas cópias fora | 18,3% |
-| As duas mãos terem ao menos uma carta idêntica | 58% |
-| Começar sem nenhum jogo pronto | 50% |
-| Começar já batida | 0,06%, perto de 1 em 1.700 |
+| As duas mãos terem ao menos uma carta idêntica | 57% |
+| Começar sem nenhum jogo pronto | 52% |
 
-As cinco primeiras são exatas; as outras vêm de 40 mil mãos sorteadas. Entre robôs simples, metade das rodadas acaba até a 7ª vez com duas pessoas e até a 5ª com quatro. Quem começa vence 52% das vezes com duas. São robôs que não descem jogos nem batem fora da vez, então pessoas de verdade vão variar.
+As cinco primeiras são exatas; as outras vêm de mãos sorteadas. Começar já batida é raríssimo, bem menos de 1 em 1.000. Entre robôs, com as regras da casa, metade das rodadas acaba até a 8ª vez com duas pessoas e até a 6ª com quatro.
 
 ## O que aproveitar do Uno
 
@@ -62,6 +61,6 @@ Servidor sugerido: Cloudflare Durable Objects. Cada sala é um objeto com conex�
 ## Etapas
 
 1. Mesa contra o robô, sem servidor. Feita.
-2. Resto das regras da casa em `REGRAS`.
+2. Regras da casa e mesa com as pessoas frente a frente. Feita; ajustes conforme o uso.
 3. Servidor com sala, link e volta depois de queda.
 4. Provocações, revanche e histórico junto do placar.

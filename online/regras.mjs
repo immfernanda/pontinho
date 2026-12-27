@@ -1,6 +1,6 @@
 // Regras do pontinho, sem tela e sem rede. Serve para o servidor e para as contas.
 // Base: regra da Copag, com o coringa da casa. O que muda de casa para casa fica em REGRAS.
-export const REGRAS={cartas:9,limite:100,coringa:'corOposta',maxCoringaPorJogo:1,asDepoisDoRei:true,valorCoringa:20,valorAs:15,valorFigura:10};
+export const REGRAS={cartas:9,limite:100,coringa:'corOposta',maxCoringaPorJogo:1,asDepoisDoRei:true,valorCoringa:15,valorAs:1,valorFigura:10,multaCoringa:30};
 export const NAIPES=['copas','ouros','espadas','paus'];
 
 // carta: 0 a 103. n: 1 (as) a 13 (rei), s: naipe, dois baralhos
@@ -24,42 +24,11 @@ export const distribuir=(pessoas,R=REGRAS,rnd)=>{
   return{maos,vira:d.pop(),monte:d,lixo:[]};
 };
 
-// Melhor arrumacao da mao: o menor numero de cartas soltas e, no empate, menos pontos.
-// O coringa tambem pode ser usado como carta normal, no proprio valor.
-export const arrumar=(mao,vira,R=REGRAS)=>{
-  const q=new Array(52).fill(0),wt=[];let W=0;
-  for(const c of mao)if(ehCoringa(c,vira,R)){W++;wt.push(tipo(c))}else q[tipo(c)]++;
-  const memo=new Map(),custo=t=>valor(t,vira,R),menor=(a,b)=>b.f<a.f||b.f===a.f&&b.p<a.p?b:a;
-  const rec=w=>{
-    let i=0;while(i<52&&!q[i])i++;
-    if(i===52)return{f:w,p:w*R.valorCoringa};
-    const k=q.join('')+w;if(memo.has(k))return memo.get(k);
-    const x=i%13+1,np=Math.floor(i/13);
-    q[i]--;const sobra=rec(w);let m={f:sobra.f+1,p:sobra.p+custo(i)};
-    const tenta=(resto,cor)=>{if(cor>w||cor>R.maxCoringaPorJogo)return;resto.forEach(t=>q[t]--);m=menor(m,rec(w-cor));resto.forEach(t=>q[t]++)};
-    // trinca: mesmo valor, naipes diferentes
-    const irmas=[0,1,2,3].filter(z=>z!==np).map(z=>z*13+x-1).filter(t=>q[t]);
-    irmas.forEach((a,j)=>{tenta([a],1);irmas.slice(j+1).forEach(b=>tenta([a,b],0))});tenta([],2);
-    // sequencia de 3 a 5; maiores sao soma dessas
-    for(const eu of x===1&&R.asDepoisDoRei?[1,14]:[x])for(let L=3;L<=5;L++)for(let a=Math.max(1,eu-L+1);a<=eu&&a+L-1<=(R.asDepoisDoRei?14:13);a++){
-      const pos=[];for(let z=a;z<a+L;z++)if(z!==eu)pos.push(np*13+(z-1)%13);
-      if(new Set(pos).size<pos.length||pos.includes(i))continue;
-      const falta=pos.filter(t=>!q[t]);
-      if(falta.length<=R.maxCoringaPorJogo)tenta(pos.filter(t=>q[t]),falta.length);
-      if(!falta.length&&w)pos.forEach(t=>tenta(pos.filter(u=>u!==t),1));
-    }
-    q[i]++;memo.set(k,m);return m;
-  };
-  // cada coringa: livre ou no proprio valor
-  let melhor={f:99,p:999};
-  for(let b=0;b<1<<W;b++){let w=W;for(let i=0;i<W;i++)if(b>>i&1){q[wt[i]]++;w--}melhor=menor(melhor,rec(w));for(let i=0;i<W;i++)if(b>>i&1)q[wt[i]]--}
-  return{soltas:melhor.f,pontos:melhor.p};
-};
-export const bateu=(mao,vira,R=REGRAS)=>arrumar(mao,vira,R).soltas===0;
-
-// Um jogo pronto (trinca ou sequencia), em ordem de mostrar, ou null.
+// Um jogo (trinca ou sequencia), em ordem de mostrar, ou null.
+// Trinca e o "jogo louco": tres naipes diferentes. O coringa nunca fica na ponta da sequencia.
 export const jogo=(cs,vira,R=REGRAS)=>{
   if(cs.length<3)return null;
+  if(cs.length>3&&new Set(cs.map(s)).size>2)return null;
   for(const cor of[null,...(R.maxCoringaPorJogo?cs.filter(c=>ehCoringa(c,vira,R)):[])]){
     const q=cs.filter(c=>c!==cor);
     if(cs.length===3&&q.every(c=>n(c)===n(q[0]))&&new Set(q.map(s)).size===q.length)return cor===null?q:[...q,cor];
@@ -71,18 +40,21 @@ export const jogo=(cs,vira,R=REGRAS)=>{
       if(cor===null){if(p.at(-1)-p[0]===q.length-1)return o;continue}
       const f=p.findIndex((x,i)=>i&&x-p[i-1]>1);
       if(f>0)return[...o.slice(0,f),cor,...o.slice(f)];
-      if(p.at(-1)<(R.asDepoisDoRei?14:13))return[...o,cor];
-      if(p[0]>1)return[cor,...o];
     }
   }
   return null;
 };
 
-// Igual a arrumar, mas diz quais sao os jogos e o que ficou solto. Serve para a mao de 9 ou 10 cartas.
+// Jogo louco: a trinca. Com coringa no lugar de uma carta, so desce para bater.
+export const louco=g=>g.length===3&&n(g[0])===n(g[1]);
+export const loucoComCoringa=g=>louco(g)&&n(g[2])!==n(g[0]);
+export const soma=(mao,vira,R=REGRAS)=>mao.reduce((a,c)=>a+valor(c,vira,R),0);
+
+// Melhor arrumacao da mao: menos cartas soltas e, no empate, menos pontos soltos.
 export const montar=(mao,vira,R=REGRAS)=>{
   const N=mao.length,T=1<<N,J=[],bits=new Uint8Array(T);
   for(let b=1;b<T;b++)bits[b]=bits[b>>1]+(b&1);
-  for(let b=7;b<T;b++)if(bits[b]>=3&&bits[b]<=5){const g=jogo(mao.filter((_,i)=>b>>i&1),vira,R);if(g)J.push([b,g])}
+  for(let b=7;b<T;b++)if(bits[b]>=3&&bits[b]<=7){const g=jogo(mao.filter((_,i)=>b>>i&1),vira,R);if(g)J.push([b,g])}
   const memo=new Array(T);
   const rec=b=>{
     if(!b)return{f:0,p:0,j:[]};if(memo[b])return memo[b];
@@ -92,4 +64,46 @@ export const montar=(mao,vira,R=REGRAS)=>{
   };
   const m=rec(T-1),us=new Set(m.j.flat());
   return{soltas:m.f,pontos:m.p,jogos:m.j,resto:mao.filter(c=>!us.has(c))};
+};
+
+// Encostar cartas em um jogo da mesa: devolve o jogo novo, em ordem, ou null.
+export const encosta=(mesa,cs,vira,R=REGRAS)=>{const g=cs.length?jogo([...mesa,...cs],vira,R):null;return g&&g.length>3?g:null};
+
+// Da para bater? Procura como descer e encostar tudo, sobrando no maximo a carta do descarte (c).
+// deve: carta pega do lixo ou do vira, que nao pode ser a do descarte.
+export const plano=(mao,mesa,vira,R=REGRAS,deve=null)=>{
+  const N=mao.length,T=1<<N,tira=b=>mao.filter((_,i)=>b>>i&1);
+  // o que cabe nos jogos da mesa
+  let ja=new Map([[0,[]]]);
+  mesa.forEach((g,j)=>{
+    if(louco(g))return;
+    const ops=[];
+    const cabe=mao.map((c,i)=>i).filter(i=>ehCoringa(mao[i],vira,R)||g.some(x=>s(x)===s(mao[i])));
+    for(let k=1;k<1<<cabe.length;k++){let b=0;cabe.forEach((i,z)=>{if(k>>z&1)b|=1<<i});if(encosta(g,tira(b),vira,R))ops.push(b)}
+    const nv=new Map(ja);for(const[b,l]of ja)for(const o of ops)if(!(b&o)&&!nv.has(b|o))nv.set(b|o,[...l,{j,cs:tira(o)}]);
+    ja=nv;
+  });
+  for(const[b,poe]of[...ja].sort((x,y)=>x[1].length-y[1].length)){
+    const falta=mao.filter((_,i)=>!(b>>i&1));
+    for(const c of[...[...falta].sort((x,y)=>ehCoringa(x,vira,R)-ehCoringa(y,vira,R)||valor(y,vira,R)-valor(x,vira,R)),null]){
+      if(c!==null&&c===deve)continue;
+      const q=falta.filter(x=>x!==c);if(q.length===1||q.length===2)continue;
+      const m=q.length?montar(q,vira,R):{soltas:0,jogos:[]};
+      if(!m.soltas)return{c,poe,desce:m.jogos};
+    }
+  }
+  return null;
+};
+
+// Como usar agora a carta c, do lixo ou do vira: {t:'desce',cs}, {t:'poe',j,cs}, {t:'bate'} ou null.
+export const uso=(mao,c,mesa,vira,R=REGRAS)=>{
+  const m=mao.filter(x=>x!==c);let r=null;
+  if(plano([...m,c],mesa,vira,R,c))return{t:'bate'};
+  const bom=(j,cs)=>{const f=montar(m.filter(x=>!cs.includes(x)),vira,R),k=f.soltas+cs.filter(x=>ehCoringa(x,vira,R)).length*2;if(!r||k<r.k)r={k,j}};
+  for(let b=0;b<1<<m.length;b++){
+    const cs=[c,...m.filter((_,i)=>b>>i&1)];if(cs.length>7||cs.length>m.length)continue;
+    const g=jogo(cs,vira,R);if(g&&!loucoComCoringa(g))bom({t:'desce',cs:g},cs);
+    if(cs.length<5)mesa.forEach((g,j)=>{if(!louco(g)&&encosta(g,cs,vira,R))bom({t:'poe',j,cs},cs)});
+  }
+  return r&&r.j;
 };
