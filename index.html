@@ -6,7 +6,9 @@
 <title>Placar de pontinho</title>
 <meta name="claude:search" content="Marcador de pontos para o jogo de cartas pontinho, de duas a dez pessoas. Quem usa toca em quem bateu e digita ou soma os pontos, com atalhos de 10 e 15, até 100. Cada pessoa escolhe um personagem ilustrado, como ganso, gata, tubarão ou coxinha, ou recorta de uma imagem. Quem chega ao limite sai e vence quem sobrar. No fim, cartas colecionáveis de quem venceu e de quem perdeu viram na tela, conforme o jeito que a partida aconteceu. Tem jogadores salvos, álbum, provocações, castigo e histórico, em lilás, coral e petróleo. Também chamado de placar de cartas.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<link rel="preload" href="lilita.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Lilita;src:url(lilita.woff2) format('woff2');font-display:swap}
 :root{color-scheme:light;--bg:#cbbcf0;--ink:#231a35;--soft:#4b3f66;--p0:#f0694d;--p1:#1f6f78;--t0:#b0351c;--t1:#1f6f78;--cr:#fbf4e6;--sol:#f6cd5b}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -20,8 +22,8 @@ button:active{transform:scale(.97)}
 button:disabled{opacity:.45}
 :focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
 .go{background:var(--ink);color:#fff}
-.g,h1,h2{font-family:Archivo,system-ui,sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-.02em;line-height:1}
-h2{font-size:21px;margin:26px 0 12px}
+.g,h1,h2{font-family:Lilita,Archivo,system-ui,sans-serif;font-weight:400;letter-spacing:.005em;line-height:1}
+h2{font-size:26px;margin:26px 0 12px}
 p{margin:0}.soft{color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -30,33 +32,69 @@ p{margin:0}.soft{color:var(--soft)}
 <body>
 <style>
 header{display:flex;align-items:center;gap:8px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:12px}
-h1{font-size:22px;margin:0;flex:1}
+h1{margin:0;flex:1}#b-casa{font:inherit;font-size:30px;border:0;background:none;padding:0}
 header [aria-pressed=true]{background:var(--ink);color:#fff}
 #aviso{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;margin-bottom:12px}
 </style>
-<header><h1>Pontinho</h1><button id="b-hist" aria-pressed="false">Histórico</button><button id="b-conf">Ajustes</button></header>
+<style>
+/* abertura: --u e a medida de tudo, cabe na largura e na altura */
+#v-inicio{height:100svh;min-height:500px;display:flex;flex-direction:column;overflow:hidden;text-align:center}
+.casa main{padding-bottom:0}
+.cena{flex:1;min-height:0;container-type:size}
+.palco{--u:min(1cqw,(100cqh - 62px - env(safe-area-inset-top))/150,5.2px);position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding-top:calc(env(safe-area-inset-top) + 7*var(--u));isolation:isolate}
+.sol{position:absolute;z-index:-1;left:50%;bottom:calc(-62*var(--u));width:calc(230*var(--u));margin-left:calc(-115*var(--u));aspect-ratio:1}
+.marca{flex:none;font-size:calc(24*var(--u));color:var(--cr);-webkit-text-stroke:calc(3.4*var(--u)) var(--ink);paint-order:stroke fill;text-shadow:0 calc(1.7*var(--u)) 0 var(--ink);display:flex}
+.marca span{rotate:var(--r)}
+#lema{margin:calc(3.5*var(--u)) 18px 0;font-size:max(16px,calc(4.4*var(--u)));font-weight:800;line-height:1.25;min-height:2.5em;max-width:18em;text-wrap:balance}
+.leque{position:relative;width:calc(100*var(--u));height:calc(112*var(--u));flex:none}
+.lq{position:absolute;left:50%;bottom:calc(var(--y)*var(--u));width:calc(37*var(--u));height:calc(53*var(--u));margin-left:calc((var(--p) - 18.5)*var(--u));padding:0;border-radius:calc(4.5*var(--u));border:max(2px,calc(.7*var(--u))) solid var(--ink);transform:rotate(var(--g));background:var(--c);animation:dar .55s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--n)*70ms)}
+.lq:active{transform:rotate(var(--g)) translateY(calc(-2*var(--u)))}
+.lq::before{content:"";position:absolute;inset:calc(1.8*var(--u));border:max(1.5px,calc(.45*var(--u))) solid var(--cr);border-radius:calc(2.8*var(--u));opacity:.75}
+.lq img{position:absolute;bottom:calc(var(--b,6)*var(--u));left:50%;height:calc(var(--h)*var(--u));translate:calc(-50% + var(--x,0)*var(--u)) 0;transform-origin:50% 100%;animation:salta .5s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(420ms + var(--n)*70ms);pointer-events:none;max-width:none}
+.lq.pula img{animation:pula .5s both}
+@keyframes dar{from{transform:translateY(calc(70*var(--u))) rotate(0)}to{transform:rotate(var(--g))}}
+@keyframes salta{from{transform:scale(.3,.1)}to{transform:none}}
+@keyframes pula{30%{transform:translateY(-16%) scale(.95,1.07) rotate(4deg)}65%{transform:scale(1.07,.92)}100%{transform:none}}
+.mesao{position:relative;z-index:1;flex:none;background:var(--p1);color:#fff;padding:18px 18px calc(16px + env(safe-area-inset-bottom));border-top:3px solid var(--ink)}
+.mesao>*{max-width:440px;margin-inline:auto}
+.mesao .go{display:block;width:100%;min-height:66px;border-radius:20px;border-width:3px;background:var(--sol);color:var(--ink);font-size:29px;box-shadow:0 5px 0 var(--ink)}
+.mesao .go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.agr{font-weight:700;margin-bottom:9px}.agr .ets{justify-content:center;margin-top:7px}.agr .et{font-size:16px;padding:2px 10px;border-radius:11px}
+.tres{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-top:14px}.tres button{background:none;border:0;padding:0 2px;color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.mesao :focus-visible{box-shadow:0 0 0 6px var(--ink)}
+</style>
+<section id="v-inicio" hidden>
+<div class="cena"><div class="palco">
+  <svg class="sol" id="sol" viewBox="0 0 400 400" aria-hidden="true"></svg>
+  <div><h1 class="marca g" id="marca" aria-label="Pontinho"></h1></div>
+  <p id="lema" role="status"></p>
+  <div class="leque" id="leque"></div>
+</div></div>
+<div class="mesao" id="mesao"></div>
+</section>
+<header hidden><h1><button id="b-casa" class="g" aria-label="Pontinho, voltar para o início">Pontinho</button></h1><button id="b-hist" aria-pressed="false">Histórico</button><button id="b-conf">Ajustes</button></header>
 <main>
 <p id="aviso" role="status">Carregando o placar…</p>
 
 <section id="v-placar" hidden>
 <style>
 #fala{position:relative;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:9px 14px;margin-bottom:12px;font-weight:800;min-height:48px;display:grid;align-content:center;text-align:center;line-height:1.25}
-.mesa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mesa{padding-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}
 .carta{position:relative;padding:12px 12px 14px;border-radius:24px;color:#fff;border-width:2px;display:flex;flex-direction:column;align-items:stretch;text-align:center}
 .carta:disabled{opacity:1}.fora{filter:saturate(.35);opacity:.6!important}.fora .bateu{background:#fff}
-.poucas .carta{padding:10px 10px 12px}.poucas .nome{font-size:16px;margin-bottom:6px}.poucas .arte{height:72px;margin-bottom:8px}.poucas .tot{font-size:46px}.poucas .tot.m{font-size:36px}.poucas .trilho{height:14px}.poucas .bateu{min-height:44px}
+.poucas .carta{padding:10px 10px 12px}.poucas .nome{font-size:21px;margin-bottom:2px}.poucas .arte{height:72px;margin-bottom:8px}.poucas .tot{font-size:46px}.poucas .tot.m{font-size:36px}.poucas .trilho{height:14px}.poucas .bateu{min-height:44px}
 .lista{grid-template-columns:minmax(0,1fr);gap:8px}
-.lista .carta{display:grid;grid-template:"n t b" auto "l t b" auto/minmax(0,1fr) auto 82px;column-gap:12px;row-gap:5px;align-items:center;padding:8px 8px 8px 14px;border-radius:16px;text-align:left;min-height:62px}
-.lista .arte,.lista .falta{display:none}.lista .nome{grid-area:n;font-size:16px;margin:0}.lista .trilho{grid-area:l;height:12px;margin:0}.lista .bateu{grid-area:b;font-size:14px;min-height:44px}
-.lista .tot,.lista .tot.m{grid-area:t;font-size:32px;min-width:62px;text-align:right}.lista .mais{inset:2px 96px auto auto;font-size:38px}
-.nome{font-size:20px;margin-bottom:10px;overflow-wrap:anywhere}
-.carta .arte{height:clamp(104px,27vw,170px);border-radius:12px;margin-bottom:12px}
+.lista .carta{display:grid;grid-template:"a n t b" auto "a l t b" auto/54px minmax(0,1fr) auto 74px;column-gap:9px;row-gap:5px;align-items:center;padding:7px;border-radius:16px;text-align:left;min-height:62px}
+.lista .falta{display:none}.lista .carta .arte{grid-area:a;height:46px;margin:0;border-radius:10px}.lista .nome{grid-area:n;font-size:20px;margin:0}.lista .trilho{grid-area:l;height:12px;margin:0}.lista .bateu{grid-area:b;font-size:19px;min-height:44px}
+.lista .tot,.lista .tot.m{grid-area:t;font-size:32px;min-width:62px;text-align:right}.lista .mais{inset:2px 88px auto auto;font-size:38px}
+.nome{font-size:27px;margin-bottom:4px;overflow-wrap:anywhere}
+.carta .arte{height:clamp(112px,31vw,180px);border-radius:12px;margin-bottom:12px}
 .tot{font-size:clamp(60px,19vw,112px);line-height:.95}.tot.m{font-size:clamp(40px,13vw,80px)}
 .trilho{height:18px;border:2px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden;margin-top:6px}
 .trilho i{display:block;height:100%;background:var(--sol);border-right:3px solid var(--ink);transition:width .7s}
 .trilho i[style*="width:0%"]{border:0}
 .falta{font-size:14px;margin:5px 0 9px}
-.bateu{display:grid;place-items:center;min-height:48px;padding:4px 6px;border-radius:14px;border:2px solid var(--ink);background:var(--sol);color:var(--ink);font-size:17px;overflow-wrap:anywhere}
+.bateu{display:grid;place-items:center;min-height:48px;padding:4px 6px;border-radius:14px;border:2px solid var(--ink);background:var(--sol);color:var(--ink);font-size:23px;overflow-wrap:anywhere}
 .mais{position:absolute;inset:26% 0 auto;font-size:58px;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;animation:mais 1.5s both;pointer-events:none;z-index:2}
 @keyframes mais{0%{transform:scale(.2) rotate(-20deg);opacity:0}25%{transform:scale(1.25) rotate(6deg);opacity:1}40%,70%{transform:none;opacity:1}100%{transform:translateY(60px) scale(.6);opacity:0}}
 .treme{animation:treme .5s}
@@ -71,6 +109,11 @@ header [aria-pressed=true]{background:var(--ink);color:#fff}
 .arte svg{display:block;width:100%;height:100%}
 .arte img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;position:absolute;inset:0}.inset{position:absolute;left:2cqw;bottom:2cqw;width:27cqw;aspect-ratio:320/220;border:2px solid var(--ink);border-radius:2.5cqw;overflow:hidden;z-index:1}
 .arte::after{content:"";position:absolute;inset:0;background:radial-gradient(#231a35 22%,transparent 24%) 0 0/5px 5px;opacity:.09;pointer-events:none}
+.rec-f{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.arte img.rec{inset:auto 0 0;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%}
+.arte img.rec.ruim{rotate:-7deg;scale:.94}
+.carta .arte:has(.rec),.cc .arte:has(.rec){overflow:visible}.carta .arte:has(.rec)::after,.cc .arte:has(.rec)::after{border-radius:inherit}
+.carta img.rec{height:128%}.lista .carta img.rec{height:112%}.cc img.rec{height:109%}.cc:has(.arte>.rec) .tt{margin-bottom:8cqw}
 .cc .arte{aspect-ratio:320/220;border-radius:3.5cqw}
 .cc .pt{position:absolute;right:2cqw;top:-13cqw;background:var(--sol);color:var(--ink);border:2px solid var(--ink);border-radius:3.5cqw;padding:2cqw 3.5cqw 1.6cqw;text-align:center;transform:rotate(4deg);line-height:1}
 .cc .pt b{display:block;font-size:12cqw}.cc .pt small{font-size:3.4cqw;font-weight:800}
@@ -147,13 +190,13 @@ dialog .soft{color:#5d5670}
 .seg button{padding:4px 8px;line-height:1.2;overflow-wrap:anywhere;box-shadow:none}
 .seg [aria-pressed=true]{background:var(--ink);color:#fff}
 select{width:100%;height:48px;border:2px solid var(--ink);border-radius:14px;background:var(--sol);font:inherit;font-weight:800;color:inherit;padding:0 12px;font-size:16px}
-#r-t{margin:0;font-size:24px;text-align:center}
+#r-t{margin:0;font-size:30px;text-align:center}
 #alvos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#alvos button{min-height:44px;padding:0 10px;font-size:15px}#alvos b{margin-left:7px}
 #para{margin-top:12px;text-align:center}
 #visor{text-align:center;font-size:50px;min-height:50px}
 #conta{text-align:center;min-height:24px;overflow-wrap:anywhere}
-.tec{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 12px}.tec button{font-size:20px;min-height:54px;padding:0}.tec .alto{grid-row:span 2}.tec .cor{background:var(--sol)}
-.pe{display:flex;gap:8px;padding-bottom:4px}.pe .go{flex:1;font-size:18px}
+.tec{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 12px}.tec button{font-size:26px;min-height:54px;padding:0}.tec .alto{grid-row:span 2}.tec .cor{background:var(--sol)}
+.pe{display:flex;gap:8px;padding-bottom:4px}.pe .go{flex:1;font:400 23px/1 Lilita,Archivo,sans-serif}
 label,.lb{display:block;font-weight:800;margin:14px 0 6px}
 input,textarea{width:100%;height:48px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:0 12px;font-size:16px}
 textarea{height:150px;padding:10px 12px;line-height:1.5}
@@ -301,7 +344,15 @@ const zoio=(x,y,m,pele,e=1,r=12)=>m
   :`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+3}" cy="${y+3}" r="5" fill="${I}" stroke="none"/><path d="M${x-r} ${y}a${r} ${r} 0 0 1 ${2*r} 0Z" fill="${pele}"/>`;
 const lagrima=(x,y)=>`<path d="M${x} ${y}q-10 15 0 20 10-5 0-20Z" fill="${CE}" stroke-width="3"/>`;
 const boca=(x,y,m,w=16)=>m?`<path d="M${x-w*.8} ${y+7}q${w*.8}-14 ${w*1.6} 0" fill="none"/>`:`<path d="M${x-w} ${y}q${w} 14 ${w*2}-3" fill="none"/>`;
+// arquivo recortado em personagens/, cor do fundo da moldura
+const recorte=(c,c2)=>m=>`<rect width="320" height="220" fill="${m?'#35469c':c}" stroke="none"/>${m?chuva:raios(160,120,14,110,240,c2).replace('<path','<path stroke="none"')}`;
+const RECS={unicornio:1,cogumelo:1,caveira:1,pao:1,leitora:1};
 const PERSO={
+  unicornio:['Unicórnio',recorte(SO,'#f9dc8a')],
+  cogumelo:['Cogumelo',recorte('#f49ac1','#f8b9d4')],
+  caveira:['Caveira',recorte(CO,'#f58a72')],
+  pao:['Pão',recorte(PE,'#2f8c96')],
+  leitora:['Leitora',recorte(CE,'#bfe2ee')],
   capivara:['Capivara',m=>`<rect width="320" height="220" fill="${CE}" stroke="none"/><path d="M0 120h320v100H0Z" fill="#7fc3d6" stroke="none"/><path d="M20 142q14-9 28 0t28 0M244 150q14-9 28 0t28 0M30 190q12-8 24 0M262 194q12-8 24 0" fill="none" stroke="#fff"/><path d="M36 60q-12-14 0-26t0-24M284 66q-12-14 0-26t0-24" fill="none" stroke="#fff" stroke-width="5"/>
     <path d="M70 230c0-46 30-62 90-62s90 16 90 62Z" fill="#fff"/><path d="M128 168l32 40 32-40" fill="#e3e8f2"/><circle cx="104" cy="60" r="15" fill="#8a5230"/><circle cx="216" cy="60" r="15" fill="#8a5230"/>
     <path d="M96 92c0-32 24-48 64-48s64 16 64 48v52c0 30-24 44-64 44s-64-14-64-44Z" fill="#b9794a"/><path d="M112 138c0-26 18-36 48-36s48 10 48 36-18 42-48 42-48-16-48-42Z" fill="#8f5832"/><path d="M142 122l8 9M178 122l-8 9" stroke-width="7"/>${boca(160,154,m)}${zoio(124,88,m,'#b9794a')}${zoio(196,88,m,'#b9794a',-1)}${m?lagrima(110,102):''}
@@ -359,7 +410,7 @@ const PERSO={
     ${zoio(140,94,m,'#d9e59a',1,11)}${zoio(180,94,m,'#d9e59a',-1,11)}${boca(160,113,m,12)}${m?lagrima(126,108):''}`]
 };
 const PK=Object.keys(PERSO);
-const desenhoP=(k,m)=>`<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="${I}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${PERSO[k][1](m)}</g></svg>`;
+const desenhoP=(k,m)=>RECS[k]?`<span class="rec-f"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="${I}" stroke-width="4" stroke-linejoin="round">${PERSO[k][1](m)}</g></svg></span><img class="rec${m?' ruim':''}" src="personagens/${k}.webp" alt="" draggable="false">`:`<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="${I}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${PERSO[k][1](m)}</g></svg>`;
 
 // ---------- Jogadores ----------
 const okImg=x=>typeof x==='string'&&(PERSO[x.slice(2)]&&x.startsWith('p:')||/^(\/_blob\/[\w.-]+|data:image\/(jpeg|png|webp);base64,[\w+/=]+)$/.test(x))?x:'';
@@ -383,7 +434,7 @@ const ANTES={batida:{v:'Dona da Batida',p:'O Bico'},escond:{v:'Jogo Escondido',p
 const JK=Object.keys(JEITOS);
 const criar=(id,nome,cor,jeito)=>{const J=JEITOS[jeito];return{id,nome,cor,jeito,v:J.v,p:J.p,m:J.m,img:'',fora:false}};
 const normJog=(d,i)=>{const jeito=JEITOS[d.jeito]?d.jeito:JK[i%JK.length],J=JEITOS[jeito],A=ANTES[jeito];return{id:String(d.id),nome:String(d.nome||'Jogador '+(i+1)),cor:CORES[d.cor]?+d.cor:i%CORES.length,jeito,v:!d.v||d.v===A.v?J.v:String(d.v),p:!d.p||d.p===A.p?J.p:String(d.p),m:String(d.m||J.m),img:okImg(d.img),fora:!!d.fora}};
-const PRIMEIROS=['ganso','gata',...PK.filter(k=>k!=='ganso'&&k!=='gata')];
+const PRIMEIROS=PK;
 const CASTIGOS=['Lavar a louça de hoje','Fazer o café','Embaralhar nas próximas três partidas','Um minuto inteiro de elogios para quem venceu','Dançar uma música até o fim','Buscar água sempre que pedirem','Quem venceu escolhe o filme','Fazer um bico por 30 segundos'];
 const num=(v,d)=>v==null||v===''||!isFinite(+v)?d:+v;
 const normConf=d=>{
@@ -394,7 +445,7 @@ const normConf=d=>{
   if(!(d.ver>=7))js=js.map((x,i)=>x.img?x:{...x,img:'p:'+PRIMEIROS[i%PK.length]});
   return{ver:7,jogadores:js,imgs:(Array.isArray(d.imgs)?d.imgs:[]).map(okImg).filter(Boolean),limite:num(d.limite,100),castigos:Array.isArray(d.castigos)&&d.castigos.length?d.castigos.map(String):[...CASTIGOS]};
 };
-let conf=normConf({}),jogos=[],aba='placar',folha=null,edita=null,quem=null,verAlbum=null,assets=null,db=null,pend=0,fila=Promise.resolve(),pronto=false,anima=null,sorteando=false;
+let conf=normConf({}),jogos=[],aba='inicio',folha=null,edita=null,quem=null,verAlbum=null,assets=null,db=null,pend=0,fila=Promise.resolve(),pronto=false,anima=null,sorteando=false;
 let som=true;try{som=localStorage.getItem('pontinhoSom')!=='0'}catch{}
 const J=id=>conf.jogadores.find(x=>x.id===id)||{id,nome:'Alguém',cor:9,...JEITOS.sorte,jeito:'sorte'};
 const nome=id=>J(id).nome;
@@ -536,9 +587,40 @@ const tabela=(j,ed)=>{
   return `<div class="scroll tb"><table><thead><tr><th class="name"><span aria-label="Rodada">Nº</span></th>${j.jog.map(p=>{const[c,k]=CORES[J(p).cor];return `<th style="background:${c};color:${k}">${esc(nome(p))}</th>`}).join('')}</tr></thead><tbody><tr class="agora"><td class="name">Total</td>${j.jog.map(p=>`<td class="g">${e.t[p]}</td>`).join('')}</tr>${linhas}</tbody></table></div>`;
 };
 const quando=x=>{const d=new Date(x.fim||x.inicio);return d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+// ---------- Abertura ----------
+// g: giro, p e y: lugar na mesa, h: altura do personagem, x e b: ajuste fino, f: o que diz ao toque
+const LEQUE=[
+  {k:'leitora',g:-11,p:-28,y:44,c:'#9fd3e6',h:50,b:5,f:'Estou só lendo. As suas cartas.'},
+  {k:'caveira',g:11,p:28,y:44,c:'#f0694d',h:50,b:5,f:'Já morri de 100 uma vez. Passa.'},
+  {k:'cogumelo',g:-13,p:-30,y:-7,c:'#f49ac1',h:52,x:-1,b:10,f:'Bato com carinho. E com bazuca.'},
+  {k:'pao',g:13,p:31,y:-7,c:'#f6cd5b',h:41,x:-1,b:12,f:'Saí torrado da última rodada.'},
+  {k:'unicornio',g:0,p:0,y:-7,c:'#7a5cc0',h:62,b:6,f:'Vem somar comigo, vem.'}
+];
+$('marca').innerHTML=[...'Pontinho'].map((l,i)=>`<span aria-hidden="true" style="--r:${[-5,3,-2,4,-3,2,-4,5][i]}deg">${l}</span>`).join('');
+$('sol').innerHTML=raios(200,200,15,112,198,CR).replace('<path','<path opacity=".55"');
+$('leque').innerHTML=LEQUE.map((l,i)=>`<button class="lq" data-l="${i}" aria-label="${PERSO[l.k][0]}" style="--g:${l.g}deg;--c:${l.c};--h:${l.h};--x:${l.x||0};--p:${l.p};--y:${l.y};--b:${l.b};--n:${i}"><img src="personagens/${l.k}.webp" alt="" draggable="false"></button>`).join('');
+$('leque').onclick=ev=>{
+  const b=ev.target.closest('[data-l]');if(!b)return;
+  $('lema').textContent='“'+LEQUE[b.dataset.l].f+'”';b.classList.remove('pula');void b.offsetWidth;b.classList.add('pula');nota(420+b.dataset.l*60,0,.09);nota(640+b.dataset.l*60,.08,.12);
+};
+function pintarInicio(j,t,g){
+  if(aba!=='inicio')return;
+  if(!$('lema').textContent)$('lema').textContent=`Chegou a ${conf.limite}, lava a louça.`;
+  const n=j.rodadas.length,meio=n&&!g,W={};jogos.forEach(x=>{const w=vencedor(x);if(w)W[w]=(W[w]||0)+1});
+  const top=Object.keys(W).sort((a,b)=>W[b]-W[a]).slice(0,4);
+  por('mesao',(meio?`<div class="agr">${n} ${n===1?'rodada jogada':'rodadas jogadas'}<div class="ets">${j.jog.map(p=>etiqueta(p,' '+t[p])).join('')}</div></div>`
+    :top.length?`<div class="agr">Vitórias até hoje<div class="ets">${top.map(p=>etiqueta(p,' '+W[p])).join('')}</div></div>`:'')
+    +`<button class="go g" data-i="${meio?'placar':'quem'}">${meio?'Continuar partida':'Jogar'}</button><div class="tres">${meio?'<button data-i="quem">Nova partida</button>':''}<button data-i="hist">Histórico</button><button data-i="conf">Ajustes</button></div>`);
+}
+$('mesao').onclick=ev=>{
+  const a=ev.target.closest('[data-i]')?.dataset.i;if(!a||!pronto)return;nota(520,0,.08);
+  if(a==='quem')abrirQuem();else if(a==='conf')abrirConf();else{aba=a;pintar();scrollTo(0,0)}
+};
+$('b-casa').onclick=()=>{if(sorteando)return;aba='inicio';$('lema').textContent='';pintar();scrollTo(0,0)};
 function pintar(){
   if(!pronto)return;
   const j=atual(),{t,vivos,g,ordem}=estado(j),N=j.jog.length;
+  const casa=aba==='inicio';document.body.classList.toggle('casa',casa);$('v-inicio').hidden=!casa;document.querySelector('header').hidden=casa;pintarInicio(j,t,g);
   $('v-placar').hidden=aba!=='placar';$('v-hist').hidden=aba!=='hist';
   $('b-hist').textContent=aba==='hist'?'Placar':'Histórico';$('b-hist').setAttribute('aria-pressed',aba==='hist');
   $('mesa').hidden=!!g;$('fala').hidden=!!g;$('fim').hidden=!g;
@@ -546,7 +628,7 @@ function pintar(){
   $('mesa').className='mesa '+(N<3?'duas':N<5?'poucas':'lista');
   por('mesa',j.jog.map(p=>{
     const P=J(p),[c,k]=CORES[P.cor],x=t[p]/j.limite,out=!vivos.includes(p),r=j.limite-t[p];
-    return `<button class="carta${out?' fora':''}" data-j="${esc(p)}" style="background:${c};color:${k}"${out?' disabled':''} aria-label="${esc(P.nome)}${out?' estourou':' bateu'}. Placar: ${t[p]}"><span class="nome g">${esc(P.nome)}</span><span class="arte">${figura(x>=.55?'perde':'vence',P)}</span><span class="tot g${t[p]>99?' m':''}">${t[p]}</span><span class="trilho"><i style="width:${Math.min(100,x*100)}%"></i></span><span class="falta">${out?'estourou':(r===1?'falta 1':'faltam '+r)+' para '+j.limite}</span><span class="bateu g">${out?'Fora':'Bati!'}</span></button>`;
+    return `<button class="carta${out?' fora':''}" data-j="${esc(p)}" style="background:${c};color:${k}"${out?' disabled':''} aria-label="${esc(P.nome)}${out?' estourou':' bateu'}. Placar: ${t[p]}"><span class="arte">${figura(x>=.55?'perde':'vence',P)}</span><span class="nome g">${esc(P.nome)}</span><span class="tot g${t[p]>99?' m':''}">${t[p]}</span><span class="trilho"><i style="width:${Math.min(100,x*100)}%"></i></span><span class="falta">${out?'estourou':(r===1?'falta 1':'faltam '+r)+' para '+j.limite}</span><span class="bateu g">${out?'Fora':'Bati!'}</span></button>`;
   }).join(''));
   if(g&&!sorteando){
     const vira=calmo?'':'vira',a=conquistas(jogos.filter(x=>x.id!==j.id)),d=conquistas(jogos),n=j.rodadas.length,ult=ordem[ordem.length-1];

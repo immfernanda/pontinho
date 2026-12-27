@@ -6,6 +6,7 @@ Placar em PWA para o jogo de cartas pontinho, de 2 a 10 pessoas. Uso caseiro, em
 
 * `index.html`: o app inteiro (HTML, CSS e JavaScript puro). Não há build nem dependências.
 * `sw.js`: funcionamento sem internet. Busca na rede primeiro e usa o cache se falhar. Ao mudar a lista de arquivos, suba o número em `const C`.
+* `personagens/*.webp`: personagens recortados, com fundo transparente. `lilita.woff2`: fonte dos títulos, servida daqui para funcionar sem internet.
 * `manifest.webmanifest` e `icone*.png`: instalação no celular.
 
 O site sai do GitHub Pages, branch `main`, pasta raiz: https://immfernanda.github.io/pontinho/
@@ -34,6 +35,8 @@ O código com `window.claude`, `db` e `assets` só vale na versão que roda dent
 ## Onde mexer no `index.html`
 
 * `PERSO`: personagens desenhados em SVG. Cada função recebe `m`, verdadeiro quando a pessoa vai mal.
+* `RECS`: quais personagens de `PERSO` são imagem recortada. Eles saltam pela borda de cima da moldura. Para somar um: arquivo em `personagens/`, linha em `RECS` e em `PERSO`, nome na lista do `sw.js`.
+* `LEQUE` e `pintarInicio`: tela de abertura, com as cartas e o que cada personagem diz ao toque.
 * `JEITOS`: jeitos de jogar, com títulos e manias.
 * `TIPOS` e `ART`: cartas de fim de jogo e seus desenhos.
 * `FRASES` e `historia`: provocações e linha da carta.
@@ -44,5 +47,6 @@ O código com `window.claude`, `db` e `assets` só vale na versão que roda dent
 
 * Visual lilás, coral e petróleo, sem cara de site de aposta.
 * Marcar ponto tem que ser muito fácil: tocar em "Bati!", digitar e salvar, sem perguntar quem bateu.
+* Sem verde neon e sem emoji.
 * Teclado de números com atalhos de 10 e 15.
 * Textos curtos, secos e engraçados, sem hífen.
