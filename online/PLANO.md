@@ -1,13 +1,13 @@
 # Pontinho online: plano
 
-Estado: motor de regras pronto e testado. Falta confirmar as regras da casa, criar a conta do servidor e fazer a mesa.
+Estado: motor de regras e mesa contra o robô prontos, em `/online/`. Falta criar a conta do servidor e ligar duas pessoas.
 
 ## Regras de partida
 
 Fonte principal: [Copag](https://www.copagloja.com.br/regras-jogos/pontinho). Em `regras.mjs`, `REGRAS` guarda os números que variam.
 
 * Dois baralhos de 52, sem os curingas impressos. Nove cartas para cada pessoa.
-* Uma carta é virada. O coringa é a carta seguinte a ela. Depois do rei vem o ás.
+* Uma carta é virada. O coringa é a carta seguinte a ela, nos dois naipes da cor oposta: vira 5 vermelho, coringa 6 preto. São quatro no baralho. Depois do rei vem o ás. Regra da casa, confirmada.
 * Trinca: mesmo valor, naipes diferentes. Sequência: três ou mais do mesmo naipe. O ás vale antes do 2 ou depois do rei.
 * Na vez: compra do monte ou a última do lixo, depois descarta uma.
 * Pontos: 2 a 10 pelo número, figuras 10, ás 15, coringa 20.
@@ -16,28 +16,29 @@ Fonte principal: [Copag](https://www.copagloja.com.br/regras-jogos/pontinho). Em
 
 ### A confirmar com quem joga
 
-1. O coringa vale nos quatro naipes (Wikipédia) ou só no naipe do vira? A Copag não diz.
-2. Desce jogo na mesa durante a rodada ou só mostra tudo ao bater?
-3. Quem perde soma a mão inteira ou só as cartas que ficaram fora de jogo?
-4. Pode pegar do lixo a qualquer hora ou só para bater?
-5. Quantos coringas cabem em um jogo? O motor supõe um. Há quem só aceite coringa em sequência.
+Enquanto não há resposta, a mesa usa o que está entre parênteses.
+
+1. Desce jogo na mesa durante a rodada ou só mostra tudo ao bater? (só ao bater)
+2. Quem perde soma a mão inteira ou só as cartas que ficaram fora de jogo? (só as soltas)
+3. Pode pegar do lixo a qualquer hora ou só para bater? (a qualquer hora)
+4. Quantos coringas cabem em um jogo? Há quem só aceite coringa em sequência. (um por jogo, em trinca ou sequência)
 
 ## Probabilidade
 
-O baralho é embaralhado no servidor, com sorteio seguro e sem vício. Nada é ajustado para ajudar ninguém. Contas de `probabilidade.mjs`, duas pessoas, coringa nos quatro naipes:
+O baralho é embaralhado no servidor, com sorteio seguro e sem vício. Nada é ajustado para ajudar ninguém. Contas de `probabilidade.mjs`, duas pessoas, coringa na cor oposta:
 
 | O quê | Chance |
 |---|---|
-| Começar sem coringa | 46,8% |
-| Começar com um | 38,7% |
-| Começar com dois | 12,3% |
+| Começar sem coringa | 69,0% |
+| Começar com um | 27,3% |
+| Começar com dois | 3,6% |
 | Uma carta exata que você quer, com uma cópia fora, estar na outra mão | 9,6% |
 | A mesma, com as duas cópias fora | 18,3% |
-| As duas mãos terem ao menos uma carta idêntica | 57% |
-| Começar sem nenhum jogo pronto | 33% |
-| Começar já batida | 0,2%, perto de 1 em 430 |
+| As duas mãos terem ao menos uma carta idêntica | 58% |
+| Começar sem nenhum jogo pronto | 50% |
+| Começar já batida | 0,06%, perto de 1 em 1.700 |
 
-As cinco primeiras são exatas; as outras vêm de 100 mil mãos sorteadas. Entre robôs simples, metade das rodadas acaba até a 5ª vez com duas pessoas e até a 4ª com quatro. Quem começa vence 52% das vezes com duas. São robôs que não descem jogos nem batem fora da vez, então pessoas de verdade vão variar.
+As cinco primeiras são exatas; as outras vêm de 40 mil mãos sorteadas. Entre robôs simples, metade das rodadas acaba até a 7ª vez com duas pessoas e até a 5ª com quatro. Quem começa vence 52% das vezes com duas. São robôs que não descem jogos nem batem fora da vez, então pessoas de verdade vão variar.
 
 ## O que aproveitar do Uno
 
@@ -60,7 +61,7 @@ Servidor sugerido: Cloudflare Durable Objects. Cada sala é um objeto com conex�
 
 ## Etapas
 
-1. Regras da casa confirmadas em `REGRAS`.
-2. Mesa contra o robô, sem servidor, para acertar o visual e o toque.
+1. Mesa contra o robô, sem servidor. Feita.
+2. Resto das regras da casa em `REGRAS`.
 3. Servidor com sala, link e volta depois de queda.
 4. Provocações, revanche e histórico junto do placar.

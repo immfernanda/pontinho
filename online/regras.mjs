@@ -1,6 +1,6 @@
 // Regras do pontinho, sem tela e sem rede. Serve para o servidor e para as contas.
-// Base: regra da Copag. O que muda de casa para casa fica em REGRAS.
-export const REGRAS={cartas:9,limite:100,coringaTodosNaipes:true,maxCoringaPorJogo:1,asDepoisDoRei:true,valorCoringa:20,valorAs:15,valorFigura:10};
+// Base: regra da Copag, com o coringa da casa. O que muda de casa para casa fica em REGRAS.
+export const REGRAS={cartas:9,limite:100,coringa:'corOposta',maxCoringaPorJogo:1,asDepoisDoRei:true,valorCoringa:20,valorAs:15,valorFigura:10};
 export const NAIPES=['copas','ouros','espadas','paus'];
 
 // carta: 0 a 103. n: 1 (as) a 13 (rei), s: naipe, dois baralhos
@@ -12,8 +12,10 @@ const tipo=c=>c%52;
 const sorteia=m=>{const b=new Uint32Array(1),max=2**32-2**32%m;do crypto.getRandomValues(b);while(b[0]>=max);return b[0]%m};
 export const embaralhar=(rnd=sorteia)=>{const d=Array.from({length:104},(_,i)=>i);for(let i=103;i>0;i--){const k=rnd(i+1);[d[i],d[k]]=[d[k],d[i]]}return d};
 
-// a carta seguinte ao vira e o coringa; depois do rei vem o as
-export const ehCoringa=(c,vira,R=REGRAS)=>n(c)===n(vira)%13+1&&(R.coringaTodosNaipes||s(c)===s(vira));
+// Regra da casa: a carta seguinte ao vira, nos dois naipes da cor oposta. Vira 5 vermelho, coringa 6 preto.
+// Depois do rei vem o as. Outras casas usam 'todos' os naipes ou so o mesmo 'naipe'.
+export const vermelha=c=>s(c)<2;
+export const ehCoringa=(c,vira,R=REGRAS)=>n(c)===n(vira)%13+1&&(R.coringa==='todos'||(R.coringa==='naipe'?s(c)===s(vira):vermelha(c)!==vermelha(vira)));
 export const valor=(c,vira,R=REGRAS)=>ehCoringa(c,vira,R)?R.valorCoringa:n(c)===1?R.valorAs:n(c)>10?R.valorFigura:n(c);
 
 export const distribuir=(pessoas,R=REGRAS,rnd)=>{
@@ -54,3 +56,40 @@ export const arrumar=(mao,vira,R=REGRAS)=>{
   return{soltas:melhor.f,pontos:melhor.p};
 };
 export const bateu=(mao,vira,R=REGRAS)=>arrumar(mao,vira,R).soltas===0;
+
+// Um jogo pronto (trinca ou sequencia), em ordem de mostrar, ou null.
+export const jogo=(cs,vira,R=REGRAS)=>{
+  if(cs.length<3)return null;
+  for(const cor of[null,...(R.maxCoringaPorJogo?cs.filter(c=>ehCoringa(c,vira,R)):[])]){
+    const q=cs.filter(c=>c!==cor);
+    if(cs.length===3&&q.every(c=>n(c)===n(q[0]))&&new Set(q.map(s)).size===q.length)return cor===null?q:[...q,cor];
+    if(q.some(c=>s(c)!==s(q[0])))continue;
+    for(const alto of[0,1]){
+      if(alto&&!R.asDepoisDoRei)continue;
+      const v=c=>alto&&n(c)===1?14:n(c),o=[...q].sort((a,b)=>v(a)-v(b)),p=o.map(v);
+      if(p.some((x,i)=>i&&x===p[i-1])||p.at(-1)-p[0]>=cs.length)continue;
+      if(cor===null){if(p.at(-1)-p[0]===q.length-1)return o;continue}
+      const f=p.findIndex((x,i)=>i&&x-p[i-1]>1);
+      if(f>0)return[...o.slice(0,f),cor,...o.slice(f)];
+      if(p.at(-1)<(R.asDepoisDoRei?14:13))return[...o,cor];
+      if(p[0]>1)return[cor,...o];
+    }
+  }
+  return null;
+};
+
+// Igual a arrumar, mas diz quais sao os jogos e o que ficou solto. Serve para a mao de 9 ou 10 cartas.
+export const montar=(mao,vira,R=REGRAS)=>{
+  const N=mao.length,T=1<<N,J=[],bits=new Uint8Array(T);
+  for(let b=1;b<T;b++)bits[b]=bits[b>>1]+(b&1);
+  for(let b=7;b<T;b++)if(bits[b]>=3&&bits[b]<=5){const g=jogo(mao.filter((_,i)=>b>>i&1),vira,R);if(g)J.push([b,g])}
+  const memo=new Array(T);
+  const rec=b=>{
+    if(!b)return{f:0,p:0,j:[]};if(memo[b])return memo[b];
+    const i=31-Math.clz32(b),r=rec(b&~(1<<i));let m={f:r.f+1,p:r.p+valor(mao[i],vira,R),j:r.j};
+    for(const[x,g]of J)if(x>>i&1&&(x&b)===x){const y=rec(b&~x);if(y.f<m.f||y.f===m.f&&y.p<m.p)m={f:y.f,p:y.p,j:[...y.j,g]}}
+    return memo[b]=m;
+  };
+  const m=rec(T-1),us=new Set(m.j.flat());
+  return{soltas:m.f,pontos:m.p,jogos:m.j,resto:mao.filter(c=>!us.has(c))};
+};

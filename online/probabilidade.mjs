@@ -2,8 +2,8 @@
 import{REGRAS,distribuir,ehCoringa,arrumar,n,s}from './regras.mjs';
 const H=+process.argv[2]||60000,G=+process.argv[3]||1500,rnd=m=>Math.floor(Math.random()*m),pc=x=>(100*x).toFixed(1).replace('.',',')+'%';
 const C=(a,b)=>{let r=1;for(let i=0;i<b;i++)r*=(a-i)/(b-i);return r};
-console.log('CONTA EXATA, 2 pessoas, 9 cartas, 104 cartas, 8 coringas');
-for(const k of[0,1,2,3])console.log(`  ${k} coringa na mao: ${pc(C(8,k)*C(95,9-k)/C(103,9))}`);
+console.log('CONTA EXATA, 2 pessoas, 9 cartas, 104 cartas, 4 coringas');
+for(const k of[0,1,2,3])console.log(`  ${k} coringa na mao: ${pc(C(4,k)*C(99,9-k)/C(103,9))}`);
 console.log(`  uma carta exata que falta, 1 copia fora, esta com a outra pessoa: ${pc(9/94)}`);
 console.log(`  idem com as 2 copias fora: ${pc(1-C(92,9)/C(94,9))}`);
 let par=0,rep=0,gem=0;const pronto=[0,0,0,0];

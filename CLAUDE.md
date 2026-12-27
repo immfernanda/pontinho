@@ -11,17 +11,18 @@ Placar em PWA para o jogo de cartas pontinho, de 2 a 10 pessoas. Uso caseiro, em
 
 O site sai do GitHub Pages, branch `main`, pasta raiz: https://immfernanda.github.io/pontinho/
 Os caminhos precisam ser relativos, porque o site fica em `/pontinho/`.
-* `online/`: começo do jogo online, ainda fora do app. `regras.mjs` tem baralho, vira, coringa e quem bateu. O plano está em `online/PLANO.md`.
+* `online/`: jogo de cartas em endereço próprio, `/pontinho/online/`. Por enquanto contra o robô. `regras.mjs` tem baralho, coringa e jogos; `partida.mjs`, a rodada (o servidor vai usar o mesmo arquivo); `robo.mjs`, o robô; `index.html`, a mesa. Partida em andamento fica no `localStorage`, chave `pontinho_mesa`. O plano está em `online/PLANO.md`.
 
 ## Testar
 
 `python3 -m http.server 8000` e abrir http://localhost:8000 em largura de celular (390 px).
 
-Regras do online: `node --test online/regras.test.mjs`. Contas de probabilidade: `node online/probabilidade.mjs`.
+Regras do online: `node --test online/regras.test.mjs online/partida.test.mjs`. Contas de probabilidade: `node online/probabilidade.mjs`.
 
 ## Regras do jogo
 
 * Quem bate fica com 0 na rodada. Os outros somam o que sobrou na mão.
+* No jogo de cartas: nove cartas, dois baralhos, sem os coringas impressos. O coringa é o número seguinte ao vira, na cor oposta (vira 5 vermelho, coringa 6 preto).
 * Quem chega ao limite (100, ajustável) está fora. Vence quem sobrar.
 
 ## Dados
