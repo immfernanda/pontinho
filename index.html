@@ -282,7 +282,7 @@ textarea{height:150px;padding:10px 12px;line-height:1.5}
 .gp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gp button{padding:3px 3px 6px;font-size:14px;line-height:1.2;position:relative}.gp .arte{aspect-ratio:320/220;border-radius:9px;margin-bottom:4px}.gp [aria-pressed=true]{background:var(--ink);color:#fff}
 .gp small{position:absolute;left:50%;top:6px;translate:-50% 0;z-index:2;background:var(--sol);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:0 6px;font-size:12px;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ps-topo{display:flex;gap:14px;align-items:center;margin-bottom:14px}#ps-topo .arte{flex:none;width:116px;height:92px;border-radius:16px}#ps-topo h2{font-size:28px;margin:0}#ps-topo p{margin-top:5px;line-height:1.25}
-#ps-gente:empty{display:none}#ps-gente{margin-bottom:14px}#ps-form{display:flex;gap:8px;margin-bottom:12px}#ps-form input{flex:1}#ps-erro{color:var(--t0);font-weight:800}#d-pers .pe{margin-top:16px}#d-pers .pe button{flex:1;padding:0 4px;font-size:15px}
+#ps-gente:empty{display:none}#ps-gente{margin-bottom:14px}#ps-form{display:flex;gap:8px;margin-bottom:12px}#ps-form input{flex:1}#ps-erro{color:var(--t0);font-weight:800}#d-pers .pe{margin-top:16px}#d-pers .pe{position:sticky;bottom:0;z-index:3;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-bottom:-10px}#d-pers .pe button{flex:1;padding:0 4px;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 
 #e-cor{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#e-cor [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
@@ -426,13 +426,38 @@ const lagrima=(x,y)=>`<path d="M${x} ${y}q-10 15 0 20 10-5 0-20Z" fill="${CE}" s
 const boca=(x,y,m,w=16)=>m?`<path d="M${x-w*.8} ${y+7}q${w*.8}-14 ${w*1.6} 0" fill="none"/>`:`<path d="M${x-w} ${y}q${w} 14 ${w*2}-3" fill="none"/>`;
 // arquivo recortado em personagens/, cor do fundo da moldura
 const recorte=(c,c2)=>m=>`<rect width="320" height="220" fill="${m?'#35469c':c}" stroke="none"/>${m?chuva:raios(160,120,14,110,240,c2).replace('<path','<path stroke="none"')}`;
-const RECS={unicornio:1,cogumelo:1,caveira:1,pao:1,leitora:1};
+const RECS={unicornio:1,cogumelo:1,caveira:1,pao:1,leitora:1,mago:1,chippig:1,minhoca:1,aranha:1,zumbi:1,goblin:1,broto:1,helice:1,rato:1,robo:1,broco:1,astro:1,skate:1,torrada:1,gato:1,olho:1,cartola:1,coruja:1,drago:1,finn:1,jake:1,gelo:1,princesa:1,urso:1,limao:1};
 const PERSO={
   unicornio:['Unicórnio',recorte(SO,'#f9dc8a')],
   cogumelo:['Cogumelo',recorte('#f49ac1','#f8b9d4')],
   caveira:['Caveira',recorte(CO,'#f58a72')],
   pao:['Pão',recorte(PE,'#2f8c96')],
   leitora:['Leitora',recorte(CE,'#bfe2ee')],
+  mago:['Mago',recorte(CO,'#f58a72')],
+  chippig:['Chippig',recorte('#b9a5ea','#cdbdf2')],
+  minhoca:['Minhoca',recorte('#f49ac1','#f8b9d4')],
+  aranha:['Aranha',recorte(SO,'#f9dc8a')],
+  zumbi:['Zumbi',recorte('#f49ac1','#f8b9d4')],
+  goblin:['Goblin',recorte('#b9a5ea','#cdbdf2')],
+  broto:['Broto',recorte('#f49ac1','#f8b9d4')],
+  helice:['Hélice',recorte(SO,'#f9dc8a')],
+  rato:['Rato',recorte(CO,'#f58a72')],
+  robo:['Robô',recorte(SO,'#f9dc8a')],
+  broco:['Broco',recorte('#b9a5ea','#cdbdf2')],
+  astro:['Astronauta',recorte(SO,'#f9dc8a')],
+  skate:['Skatista',recorte(SO,'#f9dc8a')],
+  torrada:['Torrada',recorte(PE,'#2f8c96')],
+  gato:['Gato na caixa',recorte(CR,'#f7dfae')],
+  olho:['Olhão',recorte(CE,'#bfe2ee')],
+  cartola:['Cartola',recorte('#f49ac1','#f8b9d4')],
+  coruja:['Coruja',recorte(SO,'#f9dc8a')],
+  drago:['Dragão',recorte(CO,'#f58a72')],
+  finn:['Finn',recorte(CO,'#f58a72')],
+  jake:['Jake',recorte(PE,'#2f8c96')],
+  gelo:['Rei Gelado',recorte('#b9a5ea','#cdbdf2')],
+  princesa:['Jujuba',recorte(CE,'#bfe2ee')],
+  urso:['Ursinho',recorte(CE,'#bfe2ee')],
+  limao:['Limãograb',recorte('#b9a5ea','#cdbdf2')],
   capivara:['Capivara',m=>`<rect width="320" height="220" fill="${CE}" stroke="none"/><path d="M0 120h320v100H0Z" fill="#7fc3d6" stroke="none"/><path d="M20 142q14-9 28 0t28 0M244 150q14-9 28 0t28 0M30 190q12-8 24 0M262 194q12-8 24 0" fill="none" stroke="#fff"/><path d="M36 60q-12-14 0-26t0-24M284 66q-12-14 0-26t0-24" fill="none" stroke="#fff" stroke-width="5"/>
     <path d="M70 230c0-46 30-62 90-62s90 16 90 62Z" fill="#fff"/><path d="M128 168l32 40 32-40" fill="#e3e8f2"/><circle cx="104" cy="60" r="15" fill="#8a5230"/><circle cx="216" cy="60" r="15" fill="#8a5230"/>
     <path d="M96 92c0-32 24-48 64-48s64 16 64 48v52c0 30-24 44-64 44s-64-14-64-44Z" fill="#b9794a"/><path d="M112 138c0-26 18-36 48-36s48 10 48 36-18 42-48 42-48-16-48-42Z" fill="#8f5832"/><path d="M142 122l8 9M178 122l-8 9" stroke-width="7"/>${boca(160,154,m)}${zoio(124,88,m,'#b9794a')}${zoio(196,88,m,'#b9794a',-1)}${m?lagrima(110,102):''}
