@@ -11,10 +11,13 @@ Placar em PWA para o jogo de cartas pontinho, de 2 a 10 pessoas. Uso caseiro, em
 
 O site sai do GitHub Pages, branch `main`, pasta raiz: https://immfernanda.github.io/pontinho/
 Os caminhos precisam ser relativos, porque o site fica em `/pontinho/`.
+* `online/`: começo do jogo online, ainda fora do app. `regras.mjs` tem baralho, vira, coringa e quem bateu. O plano está em `online/PLANO.md`.
 
 ## Testar
 
 `python3 -m http.server 8000` e abrir http://localhost:8000 em largura de celular (390 px).
+
+Regras do online: `node --test online/regras.test.mjs`. Contas de probabilidade: `node online/probabilidade.mjs`.
 
 ## Regras do jogo
 
@@ -39,6 +42,7 @@ O código com `window.claude`, `db` e `assets` só vale na versão que roda dent
 * `LEQUE` e `pintarInicio`: abertura, com "Quem vai jogar?". `quem.sel` guarda quem está na mesa enquanto se escolhe, e fica `null` quando há partida para continuar.
 * `abrirPers`: folha que junta pessoa e personagem.
 * `boneco`, `solzao` e `COROA`: personagem solto, raios e coroa, usados na folha de pontos e no final (`por('fim', ...)`).
+* `clarao` e `cartinhas`: tela de raios e naipes quando alguém bate. Sai sozinha em menos de 2 segundos ou ao toque, e não aparece com movimento reduzido.
 * `JEITOS`: jeitos de jogar, com títulos e manias.
 * `TIPOS` e `ART`: cartas de fim de jogo e seus desenhos.
 * `FRASES` e `historia`: provocações e linha da carta.
