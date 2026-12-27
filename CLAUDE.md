@@ -1,0 +1,48 @@
+# Pontinho
+
+Placar em PWA para o jogo de cartas pontinho, de 2 a 10 pessoas. Uso caseiro, em celular. Interface em português do Brasil.
+
+## Arquivos
+
+* `index.html`: o app inteiro (HTML, CSS e JavaScript puro). Não há build nem dependências.
+* `sw.js`: funcionamento sem internet. Busca na rede primeiro e usa o cache se falhar. Ao mudar a lista de arquivos, suba o número em `const C`.
+* `manifest.webmanifest` e `icone*.png`: instalação no celular.
+
+O site sai do GitHub Pages, branch `main`, pasta raiz: https://immfernanda.github.io/pontinho/
+Os caminhos precisam ser relativos, porque o site fica em `/pontinho/`.
+
+## Testar
+
+`python3 -m http.server 8000` e abrir http://localhost:8000 em largura de celular (390 px).
+
+## Regras do jogo
+
+* Quem bate fica com 0 na rodada. Os outros somam o que sobrou na mão.
+* Quem chega ao limite (100, ajustável) está fora. Vence quem sobrar.
+
+## Dados
+
+Ficam no `localStorage`, chave `pontinho`: `{conf, jogos}`.
+
+* Partida: `{id, inicio, fim, limite, jog: [ids], rodadas: [{b: quemBateu, p: {id: pontos}}], castigo}`
+* Jogador: `{id, nome, cor, jeito, v, p, m, img, fora}`. `v` e `p` são os títulos ao vencer e ao perder, `m` é a mania, `img` é `p:nome` (personagem pronto) ou uma imagem em data URL.
+* Totais, vencedor, cartas e conquistas são calculados das rodadas, nunca salvos.
+* `normConf` e `normJogo` leem formatos antigos. Mantenha isso, para ninguém perder o histórico.
+
+O código com `window.claude`, `db` e `assets` só vale na versão que roda dentro do Claude. No PWA ele fica inativo.
+
+## Onde mexer no `index.html`
+
+* `PERSO`: personagens desenhados em SVG. Cada função recebe `m`, verdadeiro quando a pessoa vai mal.
+* `JEITOS`: jeitos de jogar, com títulos e manias.
+* `TIPOS` e `ART`: cartas de fim de jogo e seus desenhos.
+* `FRASES` e `historia`: provocações e linha da carta.
+* `CASTIGOS` e `CONQ`: castigos e conquistas.
+* `CORES`: cor da carta e cor do texto sobre ela.
+
+## Preferências
+
+* Visual lilás, coral e petróleo, sem cara de site de aposta.
+* Marcar ponto tem que ser muito fácil: tocar em "Bati!", digitar e salvar, sem perguntar quem bateu.
+* Teclado de números com atalhos de 10 e 15.
+* Textos curtos, secos e engraçados, sem hífen.
