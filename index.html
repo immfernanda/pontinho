@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Placar de pontinho</title>
+<meta name="claude:search" content="Marcador de pontos para o jogo de cartas pontinho, de duas a dez pessoas. Quem usa toca em quem bateu e digita ou soma os pontos, com atalhos de 10 e 15, até 100. Cada pessoa escolhe um personagem ilustrado, como ganso, gata, tubarão ou coxinha, ou recorta de uma imagem. Quem chega ao limite sai e vence quem sobrar. No fim, cartas colecionáveis de quem venceu e de quem perdeu viram na tela, conforme o jeito que a partida aconteceu. Tem jogadores salvos, álbum, provocações, castigo e histórico, em lilás, coral e petróleo. Também chamado de placar de cartas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#cbbcf0;--ink:#231a35;--soft:#4b3f66;--p0:#f0694d;--p1:#1f6f78;--t0:#b0351c;--t1:#1f6f78;--cr:#fbf4e6;--sol:#f6cd5b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:600 16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;background:var(--bg)}
+main,header{max-width:720px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit}
+button{border:2px solid var(--ink);border-radius:14px;min-height:46px;padding:0 14px;background:#fff;font-weight:800;cursor:pointer;touch-action:manipulation;transition:transform .08s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+.go{background:var(--ink);color:#fff}
+.g,h1,h2{font-family:Archivo,system-ui,sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-.02em;line-height:1}
+h2{font-size:21px;margin:26px 0 12px}
+p{margin:0}.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pontinho"><meta name="theme-color" content="#cbbcf0">
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:8px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:12px}
+h1{font-size:22px;margin:0;flex:1}
+header [aria-pressed=true]{background:var(--ink);color:#fff}
+#aviso{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+</style>
+<header><h1>Pontinho</h1><button id="b-hist" aria-pressed="false">Histórico</button><button id="b-conf">Ajustes</button></header>
+<main>
+<p id="aviso" role="status">Carregando o placar…</p>
+
+<section id="v-placar" hidden>
+<style>
+#fala{position:relative;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:9px 14px;margin-bottom:12px;font-weight:800;min-height:48px;display:grid;align-content:center;text-align:center;line-height:1.25}
+.mesa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.carta{position:relative;padding:12px 12px 14px;border-radius:24px;color:#fff;border-width:2px;display:flex;flex-direction:column;align-items:stretch;text-align:center}
+.carta:disabled{opacity:1}.fora{filter:saturate(.35);opacity:.6!important}.fora .bateu{background:#fff}
+.poucas .carta{padding:10px 10px 12px}.poucas .nome{font-size:16px;margin-bottom:6px}.poucas .arte{height:72px;margin-bottom:8px}.poucas .tot{font-size:46px}.poucas .tot.m{font-size:36px}.poucas .trilho{height:14px}.poucas .bateu{min-height:44px}
+.lista{grid-template-columns:minmax(0,1fr);gap:8px}
+.lista .carta{display:grid;grid-template:"n t b" auto "l t b" auto/minmax(0,1fr) auto 82px;column-gap:12px;row-gap:5px;align-items:center;padding:8px 8px 8px 14px;border-radius:16px;text-align:left;min-height:62px}
+.lista .arte,.lista .falta{display:none}.lista .nome{grid-area:n;font-size:16px;margin:0}.lista .trilho{grid-area:l;height:12px;margin:0}.lista .bateu{grid-area:b;font-size:14px;min-height:44px}
+.lista .tot,.lista .tot.m{grid-area:t;font-size:32px;min-width:62px;text-align:right}.lista .mais{inset:2px 96px auto auto;font-size:38px}
+.nome{font-size:20px;margin-bottom:10px;overflow-wrap:anywhere}
+.carta .arte{height:clamp(104px,27vw,170px);border-radius:12px;margin-bottom:12px}
+.tot{font-size:clamp(60px,19vw,112px);line-height:.95}.tot.m{font-size:clamp(40px,13vw,80px)}
+.trilho{height:18px;border:2px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden;margin-top:6px}
+.trilho i{display:block;height:100%;background:var(--sol);border-right:3px solid var(--ink);transition:width .7s}
+.trilho i[style*="width:0%"]{border:0}
+.falta{font-size:14px;margin:5px 0 9px}
+.bateu{display:grid;place-items:center;min-height:48px;padding:4px 6px;border-radius:14px;border:2px solid var(--ink);background:var(--sol);color:var(--ink);font-size:17px;overflow-wrap:anywhere}
+.mais{position:absolute;inset:26% 0 auto;font-size:58px;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;animation:mais 1.5s both;pointer-events:none;z-index:2}
+@keyframes mais{0%{transform:scale(.2) rotate(-20deg);opacity:0}25%{transform:scale(1.25) rotate(6deg);opacity:1}40%,70%{transform:none;opacity:1}100%{transform:translateY(60px) scale(.6);opacity:0}}
+.treme{animation:treme .5s}
+@keyframes treme{20%{transform:translate(calc(var(--f)*-1),3px) rotate(-1deg)}40%{transform:translate(var(--f),-3px) rotate(1deg)}60%{transform:translate(calc(var(--f)*-.7),2px)}80%{transform:translate(calc(var(--f)*.5),0)}}
+
+/* carta de colecao: tudo em cqw, entao serve grande ou no album */
+.cj{container-type:inline-size;width:100%}
+.cc{--k:var(--ink);--w:var(--cr);position:relative;border:2px solid var(--ink);border-radius:5.5cqw;padding:4.5cqw;background:var(--f);color:var(--k);text-align:left;font-size:3.7cqw;line-height:1.3;font-weight:600}
+.cc .tp{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw;font-weight:800}
+.cc .tt{display:block;font-size:var(--ts,8.6cqw);margin:1.5cqw 0 3.5cqw;overflow-wrap:anywhere;min-height:8.6cqw}
+.arte{position:relative;overflow:hidden;border:2px solid var(--ink);display:block}
+.arte svg{display:block;width:100%;height:100%}
+.arte img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;position:absolute;inset:0}.inset{position:absolute;left:2cqw;bottom:2cqw;width:27cqw;aspect-ratio:320/220;border:2px solid var(--ink);border-radius:2.5cqw;overflow:hidden;z-index:1}
+.arte::after{content:"";position:absolute;inset:0;background:radial-gradient(#231a35 22%,transparent 24%) 0 0/5px 5px;opacity:.09;pointer-events:none}
+.cc .arte{aspect-ratio:320/220;border-radius:3.5cqw}
+.cc .pt{position:absolute;right:2cqw;top:-13cqw;background:var(--sol);color:var(--ink);border:2px solid var(--ink);border-radius:3.5cqw;padding:2cqw 3.5cqw 1.6cqw;text-align:center;transform:rotate(4deg);line-height:1}
+.cc .pt b{display:block;font-size:12cqw}.cc .pt small{font-size:3.4cqw;font-weight:800}
+.cc .bx{position:relative;margin-top:3cqw}
+.cc .fr{font-size:4.3cqw;font-weight:800;line-height:1.25;padding:0 38cqw 0 0;min-height:14cqw;display:flex;align-items:center}
+.cc .st{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;margin:3cqw 0}
+.cc .st span{background:var(--w);color:var(--ink);border:2px solid var(--ink);border-radius:2.5cqw;padding:2cqw;line-height:1.15;font-size:3.3cqw}
+.cc .st b{display:block;font-size:7.5cqw;margin-bottom:.6cqw}
+.cc .ln{border-top:2px solid currentColor;padding:1.8cqw 0;display:grid;grid-template-columns:30cqw 1fr;gap:2cqw}.cc .ln b{font-weight:800}
+.cc .pe2{display:flex;justify-content:space-between;border-top:2px solid currentColor;padding-top:2.2cqw;font-size:3.3cqw;font-weight:800}
+.vira{animation:vira .8s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes vira{from{transform:perspective(900px) rotateY(180deg) translateY(60px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.verso{aspect-ratio:5/8.4;border:2px dashed var(--ink);border-radius:5.5cqw;display:grid;place-items:center;align-content:center;text-align:center;padding:6cqw;font-size:6.4cqw;line-height:1.3;font-weight:700}
+.verso b{font-size:26cqw;display:block;margin-bottom:4cqw}
+#fim{text-align:center}
+#fim .t{font-size:clamp(28px,8.4vw,48px);overflow-wrap:anywhere}
+.campea{width:min(100%,350px);margin:0 auto 18px}.resto{display:flex;justify-content:center;margin-bottom:18px}.resto>div{width:min(84%,300px);rotate:-2deg;flex:none}
+.resto.varios{justify-content:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin-inline:-14px;padding-inline:14px;scroll-padding:14px}.varios>div{width:min(78%,290px);rotate:none;scroll-snap-align:start}#fim h2{text-align:left}
+.et{display:inline-block;border:2px solid var(--ink);border-radius:9px;padding:0 8px;font-size:14px;font-weight:800;overflow-wrap:anywhere}.ets{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.sw{display:inline-block;width:4cqw;height:4cqw;border:2px solid var(--ink);border-radius:50%;margin-right:1.5cqw;vertical-align:-.6cqw}
+.fp{font-size:18px;margin:10px 0 14px}
+.nov{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.nov span{background:var(--sol);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:4px 10px;font-weight:800}
+#cast{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:16px;padding:12px;margin-bottom:14px}
+#cast b{display:block;font-size:24px;line-height:1.1;min-height:27px;margin-top:4px}
+.acs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;color:var(--ink)}
+.acs .nova{background:var(--sol)}
+
+.cab{display:flex;align-items:center;justify-content:space-between;margin-top:28px;gap:10px}.cab h2{margin:0}.aj{display:flex;gap:8px}
+#dica{margin:8px 0 10px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-weight:600}.tb{overflow-x:auto;border:2px solid var(--ink);border-radius:16px;background:#fff}
+th,td{padding:8px 6px;text-align:center;border-bottom:1.5px solid #d9d2ea;min-width:72px}th{font-size:14px;font-weight:800;border-bottom:2px solid var(--ink);overflow-wrap:anywhere}tr:last-child td{border-bottom:0}
+.name{position:sticky;left:0;z-index:1;background:#fff;min-width:62px;width:62px;border-right:2px solid var(--ink);font-size:13px;font-weight:800}
+td b{font-size:19px;font-weight:800;display:block;line-height:1.1}td small{font-size:13px;color:#5d5670}.bt{color:var(--t1)!important;font-weight:800}
+.agora td{background:#f4eefe;font-size:20px;border-bottom:2px solid var(--ink)}.agora .name{font-size:13px}
+.rn{min-height:44px;width:46px;padding:0;display:inline-grid;place-items:center;border:0;background:none}span.rn{min-height:30px}tr[data-i]{cursor:pointer}
+</style>
+<div id="fala"></div>
+<div id="fim" hidden></div>
+<div class="mesa" id="mesa"></div>
+<div class="cab"><h2>Rodadas</h2><div class="aj"><button id="b-quem">Quem joga</button><button id="b-undo">Desfazer</button></div></div>
+<p class="soft" id="dica"></p>
+<div id="rodadas"></div>
+</section>
+
+<section id="v-hist" hidden>
+<style>
+.rk{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin-bottom:12px}.rk b{overflow-wrap:anywhere;line-height:1.2}.rk .g{font-size:26px}.rk small{grid-column:2/4;font-size:14px;color:var(--soft)}.brk{height:26px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}.brk i{display:block;height:100%}
+#abas{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 10px}#abas button{flex:none}#abas [aria-pressed=true]{background:var(--ink);color:#fff}.q8{font-weight:800;margin-bottom:10px}
+.alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:18px}.alb button{padding:0;border:0;background:none;display:block;width:100%;border-radius:12px}.alb p{font-size:14px;margin-top:4px}
+.trof{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.trof article{border:2px solid var(--ink);border-radius:18px;background:#fff;padding:12px}
+.trof .nao{background:#fff6;border-style:dashed;box-shadow:none}
+.trof .idx{font-size:28px;color:var(--t0)}.trof .nao .idx{color:var(--soft)}
+.trof strong{display:block;font-size:17px;font-weight:800;line-height:1.2;margin-top:4px}
+.trof p{font-size:14px;line-height:1.3}
+.part{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:10px 12px;margin-bottom:10px}
+.part>div{flex:1}.part b{display:block;overflow-wrap:anywhere}.part .soft{font-size:14px;display:block;line-height:1.3}
+.part .num{font-size:22px;white-space:nowrap}.pb{flex:none!important;display:grid;gap:6px}.part button{padding:0 10px;font-size:14px;box-shadow:none}
+</style>
+<h2 style="margin-top:8px">Vitórias</h2><div id="rank"></div>
+<h2>Jogos passados</h2><div id="partidas"></div>
+<h2>Álbum de cartas</h2><div id="abas"></div><div id="album"></div>
+<h2>Conquistas</h2><div class="trof" id="trof"></div>
+</section>
+</main>
+
+<style>
+dialog{border:2px solid var(--ink);overscroll-behavior:contain;padding:16px;width:min(460px,100%);max-width:100%;max-height:100%;margin:auto auto 0;border-radius:26px 26px 0 0;background:#fff;color:var(--ink);padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:600px){dialog{margin:auto;border-radius:26px}}
+dialog::backdrop{background:#231a35c4}
+dialog .soft{color:#5d5670}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{padding:4px 8px;line-height:1.2;overflow-wrap:anywhere;box-shadow:none}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+select{width:100%;height:48px;border:2px solid var(--ink);border-radius:14px;background:var(--sol);font:inherit;font-weight:800;color:inherit;padding:0 12px;font-size:16px}
+#r-t{margin:0;font-size:24px;text-align:center}
+#alvos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#alvos button{min-height:44px;padding:0 10px;font-size:15px}#alvos b{margin-left:7px}
+#para{margin-top:12px;text-align:center}
+#visor{text-align:center;font-size:50px;min-height:50px}
+#conta{text-align:center;min-height:24px;overflow-wrap:anywhere}
+.tec{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 12px}.tec button{font-size:20px;min-height:54px;padding:0}.tec .alto{grid-row:span 2}.tec .cor{background:var(--sol)}
+.pe{display:flex;gap:8px;padding-bottom:4px}.pe .go{flex:1;font-size:18px}
+label,.lb{display:block;font-weight:800;margin:14px 0 6px}
+input,textarea{width:100%;height:48px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:0 12px;font-size:16px}
+textarea{height:150px;padding:10px 12px;line-height:1.5}
+#dig{font-size:28px;text-align:center;margin:8px 0 14px;height:60px}
+#d-conf h2,#d-quem h2,#d-jog h2{margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.ql{display:flex;gap:8px;margin-bottom:8px}.ql button:first-child{flex:1;display:flex;align-items:center;gap:10px;text-align:left;padding:4px 12px 4px 5px;overflow-wrap:anywhere}.ql .arte{width:58px;height:42px;flex:none;border-radius:9px}.ql small{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}.ql button:last-child{font-size:14px;padding:0 10px}
+#q-form{display:flex;gap:8px;margin-top:14px}#q-form input{flex:1}#q-n{margin:12px 0 2px;font-size:15px}#q-erro{color:var(--t0);font-weight:800}
+#e-cor{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#e-cor [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
+#e-img{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}#e-img button{padding:3px 3px 5px;font-size:13px;line-height:1.2}#e-img .arte{margin-bottom:4px}#e-img .arte{aspect-ratio:320/220;border-radius:9px}#e-img [aria-pressed=true]{color:#fff;background:var(--ink);outline:3px solid var(--ink)}#e-dica{font-size:14px}
+#e-file{position:absolute;width:1px;height:1px;opacity:0}.bt2{margin:0;border:2px solid var(--ink);border-radius:14px;min-height:46px;padding:0 14px;display:grid;place-items:center;background:var(--sol);cursor:pointer}#e-file:focus-visible+button,.bt2:focus-within{outline:3px solid var(--ink)}
+summary{font-weight:800;padding:14px 0;cursor:pointer}#r-cv{background:repeating-conic-gradient(#e6e0f3 0 25%,#fff 0 50%) 0 0/22px 22px;display:block;width:100%;aspect-ratio:640/440;border:2px solid var(--ink);border-radius:16px;touch-action:none;cursor:grab;margin:10px 0}#r-zoom{padding:0;border:0;accent-color:var(--ink)}#r-erro{min-height:24px}
+#e-jeito{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#e-jeito button{padding:4px 4px 6px;font-size:13px;line-height:1.2}#jg .resto{margin:18px 0 6px}#e-jeito .arte{border-radius:9px;margin-bottom:5px}#e-jeito [aria-pressed=true]{background:var(--ink);color:#fff}
+#d-carta{background:none;border:0;padding:14px;width:min(380px,100%);margin:auto}#d-carta .x{width:100%;margin-top:12px}
+.dois{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
+#d-conf .pe,#d-quem .pe,#d-jog .pe{margin-top:18px}#b-zerar{width:100%;margin-top:12px}
+</style>
+<dialog id="d-rod" aria-label="Marcar rodada">
+  <h2 id="r-t"></h2><select id="s-b" aria-label="Quem bateu"></select><div id="alvos"></div>
+  <p id="para" class="soft"></p>
+  <div id="visor" class="g" aria-live="polite">0</div><p id="conta" class="soft"></p><div class="tec" id="tec"></div>
+  <div class="pe"><button id="r-canc">Cancelar</button><button id="r-del">Excluir</button><button id="r-ok" class="go">Salvar</button></div>
+</dialog>
+<dialog id="d-quem" aria-label="Quem joga">
+  <h2>Quem joga?</h2><div id="q-lista"></div>
+  <form id="q-form"><input id="q-novo" maxlength="14" autocomplete="off" placeholder="Nome de alguém novo" aria-label="Nome de alguém novo"><button>Adicionar</button></form>
+  <p id="q-n" class="soft"></p><p id="q-erro" role="status"></p>
+  <div class="pe"><button id="q-canc">Cancelar</button><button id="q-ok" class="go">Começar</button></div>
+</dialog>
+<dialog id="d-carta" aria-label="Carta"><div id="carta-g"></div><button class="x" id="x-carta">Fechar</button></dialog>
+<dialog id="d-conf" aria-label="Ajustes">
+  <h2>Ajustes</h2>
+  <span class="lb">Jogadores, toque para editar a carta</span><div class="chips" id="k-jog"></div>
+  <label for="lim">A partida vai até</label><input id="lim" type="number" inputmode="numeric" min="10" max="999">
+  <span class="lb" id="l-som">Sons</span>
+  <div class="seg" role="group" aria-labelledby="l-som"><button id="som1">Ligados</button><button id="som0">Desligados</button></div>
+  <label for="cas">Castigos do sorteio, um por linha</label><textarea id="cas"></textarea>
+  <div class="pe"><button id="k-canc">Cancelar</button><button id="k-ok" class="go">Salvar</button></div>
+  <button id="b-zerar">Zerar partida atual</button>
+</dialog>
+
+<dialog id="d-jog" aria-label="Editar jogador"><h2>Editar carta</h2><label for="e-n">Nome</label><input id="e-n" maxlength="14" autocomplete="off"><span class="lb">Personagem</span><p id="e-dica" class="soft"></p><div id="e-img"></div><div class="chips" id="e-mais"><label class="bt2" for="e-file">Colocar imagem</label><input id="e-file" type="file" accept="image/*"><button id="e-outro">Recortar outro da mesma</button><button id="e-tira">Apagar este</button></div><span class="lb">Cor</span><div id="e-cor"></div><details><summary>Título e mania</summary><span class="lb">Jeito de jogar</span><div id="e-jeito"></div><label for="e-v">Título quando vence</label><input id="e-v" maxlength="24" autocomplete="off"><label for="e-p">Título quando perde</label><input id="e-p" maxlength="24" autocomplete="off"><label for="e-m">Mania</label><input id="e-m" maxlength="60" autocomplete="off"></details><div class="pe"><button id="e-canc">Cancelar</button><button id="e-del">Remover</button><button id="e-ok" class="go">Salvar</button></div></dialog>
+
+<dialog id="d-rec" aria-label="Recortar personagem"><h2 style="margin:0">Recortar</h2><div class="seg" style="margin-top:12px"><button id="r-mover">Mover</button><button id="r-laco">Contornar</button></div><p id="r-dica" class="soft" style="margin-top:8px"></p><canvas id="r-cv" width="640" height="440"></canvas><label for="r-zoom">Aproximar</label><input id="r-zoom" type="range" min="0.2" max="12" step="0.01" value="1"><button id="r-todo" style="margin-top:8px">Voltar com o fundo</button><p id="r-erro" class="soft" role="status"></p><div class="pe"><button id="r-volta">Cancelar</button><button id="r-usar" class="go">Usar este</button></div></dialog>
+<dialog id="d-jogo" aria-label="Jogo passado"><h2 id="jg-t" style="margin:0 0 4px"></h2><p id="jg-q" class="soft" style="margin-bottom:12px"></p><div id="jg"></div><div class="pe"><button id="jg-x">Fechar</button><button id="jg-c" class="go">Continuar este jogo</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clone=x=>JSON.parse(JSON.stringify(x));
+const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const MAX=10;
+
+// ---------- Artes das cartas (objetos, sem personagens) ----------
+// v: carta de quem vence, e: estrelas, d: como conseguir
+const TIPOS={
+  vence:{v:1,e:1,d:'Vença uma partida'},
+  passeio:{v:1,e:3,t:'Nem Suou',f:'Teve jogo? Nem suei.',d:'Vença com 20 pontos ou menos'},
+  virada:{v:1,e:4,t:'Que Virada!',f:'Estava perdendo de propósito.',d:'Vença depois de estar 40 pontos pior'},
+  fio:{v:1,e:3,t:'Por um Fio',f:'Tudo sob controle. Quase tudo.',d:'Vença com 80 pontos ou mais'},
+  perde:{v:0,e:1,d:'Perca uma partida'},
+  trave:{v:0,e:2,t:'Quase, Hein',f:'Foi por isso aqui, ó.',d:'Perca para alguém que passou dos 80'},
+  atropelo:{v:0,e:2,t:'Atropelo',f:'Alguém anotou a placa?',d:'Perca para alguém com até 20 pontos'},
+  zero:{v:0,e:4,t:'Só Assistiu',f:'Vim pela pipoca.',d:'Perca sem bater nenhuma vez'}
+};
+const I='#231a35',CR='#fbf4e6',CO='#f0694d',PE='#1f6f78',LI='#cbbcf0',SO='#f6cd5b',CE='#9fd3e6';
+const dorso=(x,y,r,c=CO,s=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-30" y="-43" width="60" height="86" rx="8" fill="${CR}"/><rect x="-22" y="-35" width="44" height="70" rx="4" fill="${c}" stroke-width="2.5"/><path d="M0-22 13 0 0 22-13 0Z" fill="${CR}" stroke-width="2.5"/></g>`;
+const face=(x,y,r,l='A',c=CO,s=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-30" y="-43" width="60" height="86" rx="8" fill="${CR}"/><text x="-22" y="-19" font-size="21" font-weight="900" fill="${c}" stroke="none">${l}</text><path d="M0 26C-24 8-20-9-10-9-4-9-1-5 0-1 1-5 4-9 10-9 20-9 24 8 0 26Z" fill="${c}" stroke="none"/></g>`;
+const raios=(x,y,n,a,b,c)=>`<path d="${Array.from({length:n*2},(_,i)=>{const r=i%2?a:b,t=i*Math.PI/n-.2;return(i?'L':'M')+(x+r*Math.cos(t)).toFixed(0)+' '+(y+r*Math.sin(t)).toFixed(0)}).join('')}Z" fill="${c}"/>`;
+const ART={
+  bico:()=>`<rect width="320" height="220" fill="${SO}" stroke="none"/>${raios(160,112,18,118,250,'#f9dc8a')}
+    <path d="M160 48c-15-20-44-19-63 2-22 25-49 41-49 58 0 19 34 26 56 44 18 15 35 24 56 24s38-9 56-24c22-18 56-25 56-44 0-17-27-33-49-58-19-21-48-22-63-2Z" fill="${CO}"/>
+    <path d="M48 108c0 19 34 26 56 44 18 15 35 24 56 24s38-9 56-24c22-18 56-25 56-44-26 8-50 28-112 28S74 116 48 108Z" fill="#d44a31"/>
+    <path d="M130 106c8-14 52-14 60 0 2 16-14 23-30 23s-32-7-30-23Z" fill="${I}"/>
+    <path d="M122 92 98 68M144 84l-9-30M176 84l9-30M198 92l24-24M118 116l-36 4M202 116l36 4M136 138l-14 20M160 142v22M184 138l14 20" fill="none" stroke-width="3.5"/>
+    <path d="M84 78q10-14 24-20" fill="none" stroke="#fff" stroke-width="7"/>
+    <path d="M22 44q14-14 4-28M40 52q16-16 6-36M298 44q-14-14-4-28M280 52q-16-16-6-36" fill="none"/>`,
+  batida:()=>`<rect width="320" height="220" fill="${LI}" stroke="none"/><path d="M0 158h320v62H0Z" fill="${PE}"/>${raios(160,120,13,82,136,SO)}
+    <path d="M70 20l18 34M116 8l8 34M250 20l-18 34M204 8l-8 34" stroke-width="6"/>
+    ${face(104,130,-24,'K',PE,1.05)}${face(216,130,24,'Q',PE,1.05)}${face(160,118,-3,'A',CO,1.4)}
+    <path d="M40 190h40M240 196h44M120 202h80" stroke="${CR}"/>`,
+  escond:()=>`<rect width="320" height="220" fill="${SO}" stroke="none"/><circle cx="160" cy="205" r="165" fill="#f9dc8a" stroke="none"/>
+    ${[-48,-32,-16,0,16,32,48].map(a=>`<g transform="rotate(${a} 160 236)">${dorso(160,92,0,PE,1.18)}</g>`).join('')}
+    <path d="M132 140v-20a28 28 0 0 1 56 0v20" fill="none" stroke-width="20"/><path d="M132 140v-20a28 28 0 0 1 56 0v20" fill="none" stroke="${CR}" stroke-width="11"/>
+    <rect x="112" y="136" width="96" height="74" rx="12" fill="${CO}"/><path d="M118 150h84" stroke="#fff" stroke-width="5" opacity=".55"/><path d="M160 164a10 10 0 0 1 6 18l4 16h-20l4-16a10 10 0 0 1 6-18Z" fill="${I}"/>`,
+  cofre:()=>`<rect width="320" height="220" fill="${CE}" stroke="none"/><path d="M0 184h320v36H0Z" fill="${LI}"/>
+    <path d="M84 190v14h24v-14M190 190v14h24v-14" fill="${I}"/><rect x="68" y="66" width="164" height="126" rx="12" fill="${PE}"/><rect x="86" y="82" width="128" height="94" rx="6" fill="${I}"/>
+    <path d="M90 142h120" stroke="${PE}" stroke-width="5"/>${face(122,122,-14,'10',CO,.75)}${face(158,118,8,'J',PE,.75)}
+    <path d="M214 82l66-24v136l-66-18Z" fill="#2f8c96"/><circle cx="250" cy="126" r="17" fill="${CR}"/><path d="M250 105v42M231 126h38"/><circle cx="250" cy="126" r="6" fill="${CO}"/>
+    ${face(60,56,-28,'K',CO,.85)}${face(118,38,-8,'7',PE,.85)}${dorso(180,36,14,CO,.85)}${face(36,136,-52,'Q',PE,.8)}
+    <path d="M150 74l-6-12M196 76l10-14M100 78 90 66" stroke-width="5"/>`,
+  passeio:()=>`<rect width="320" height="220" fill="${CE}" stroke="none"/><circle cx="256" cy="50" r="27" fill="${SO}"/><path d="M0 96h320v50H0Z" fill="${PE}"/><path d="M24 114h36M88 124h30M230 114h44" stroke="${CR}" stroke-width="3"/>
+    <path d="M0 140q80-16 160-4t160-2v86H0Z" fill="#f8deac"/>
+    <path d="M112 34 146 196" stroke-width="7"/><path d="M26 82C34 12 172-18 212 44Z" fill="${CR}"/><path d="M62 74C62 30 82 14 104 12c-6 16-6 34-4 54ZM138 58c-6-20-14-36-34-46 30-2 56 8 70 38Z" fill="${CO}"/>
+    <path d="M168 190l96-44M186 196l14-26M252 176l-34-14" stroke-width="8"/>${face(222,136,62,'A',CO,1.05)}
+    <path d="M40 164h30l-5 36H45Z" fill="${CO}"/><path d="M58 164l10-24 12-4" fill="none"/><circle cx="42" cy="162" r="9" fill="${SO}"/>`,
+  virada:()=>`<rect width="320" height="220" fill="${LI}" stroke="none"/><path d="M0 220V170l50-34 46 30 60-40 62 44 48-30 54 34v46Z" fill="#b3a0e6" stroke="none"/>
+    ${[I,CO].map((c,i)=>`<path d="M-10 186H150c62 0 84-36 84-76 0-42-32-70-70-70s-68 28-68 68c0 46 40 78 92 78h70" fill="none" stroke="${c}" stroke-width="${i?20:29}"/>`).join('')}
+    <path d="M-10 186H150c62 0 84-36 84-76 0-42-32-70-70-70s-68 28-68 68c0 46 40 78 92 78h64" fill="none" stroke="${CR}" stroke-width="3" stroke-dasharray="12 13"/>
+    <path d="M250 154l56 32-56 32Z" fill="${SO}"/>${face(164,46,186,'A',CO,.9)}
+    <path d="M206 18q22 8 34 26M222 6q26 10 40 32" fill="none"/>`,
+  fio:()=>`<rect width="320" height="220" fill="${PE}" stroke="none"/><circle cx="150" cy="128" r="84" fill="#2f8c96" stroke="none"/>
+    <path d="M150-6V74" stroke="${CR}" stroke-width="3"/><path d="M150 40l-6 8 12 6-10 8" fill="none" stroke="${CR}" stroke-width="3"/>${face(150,134,9,'A',CO,1.35)}<circle cx="150" cy="78" r="5" fill="${I}"/>
+    <path d="M166 44 270 26l6 14ZM166 34l108 34-8 14Z" fill="${CR}"/><circle cx="292" cy="22" r="17" fill="none" stroke-width="17"/><circle cx="292" cy="22" r="17" fill="none" stroke="${CO}" stroke-width="9"/><circle cx="288" cy="84" r="17" fill="none" stroke-width="17"/><circle cx="288" cy="84" r="17" fill="none" stroke="${CO}" stroke-width="9"/><circle cx="240" cy="48" r="5" fill="${I}"/>
+    <path d="M78 116q-10 18 0 38M60 106q-16 28 0 58M222 120q10 18 0 38" fill="none" stroke="${CR}"/>`,
+  trave:()=>`<rect width="320" height="220" fill="${CE}" stroke="none"/><path d="M0 172h320v48H0Z" fill="#7dbb6a"/>
+    <path d="M104 62h216M104 90h216M104 118h216M104 146h216M124 40v134M152 40v134M180 40v134M208 40v134M236 40v134M264 40v134M292 40v134" stroke="${CR}" stroke-width="2.5"/>
+    <path d="M96 186V36h240" fill="none" stroke-width="24"/><path d="M96 186V36h240" fill="none" stroke="${CR}" stroke-width="15"/>
+    ${raios(78,98,9,34,60,SO)}<circle cx="58" cy="104" r="31" fill="#fff"/><path d="M58 90l14 10-5 16H49l-5-16Z" fill="${I}"/><path d="M58 90V74M72 100l15-6M67 116l9 14M49 116l-9 14M44 100l-15-6" stroke-width="3.5"/>
+    <path d="M10 168q14-12 22-30M34 178q12-12 16-28" fill="none"/>`,
+  atropelo:()=>`<rect width="320" height="220" fill="${SO}" stroke="none"/><path d="M0 170h320v50H0Z" fill="${LI}"/>
+    <path d="M160 44h92v72h-92Z" fill="${CR}"/><path d="M174 58h32v36h-32ZM216 58h26v36h-26Z" fill="${CE}"/><path d="M148 32h118v14H148Z" fill="${CO}"/>
+    <path d="M136 104h150a12 12 0 0 1 12 12v34H136Z" fill="${CO}"/><path d="M270 104V72h12v32" fill="${I}"/><circle cx="286" cy="54" r="9" fill="${CR}"/><circle cx="302" cy="38" r="12" fill="${CR}"/>
+    <path d="M78 122l70-8" stroke-width="12"/><circle cx="252" cy="148" r="33" fill="${I}"/><circle cx="252" cy="148" r="14" fill="${CR}"/>
+    <circle cx="82" cy="126" r="54" fill="${PE}"/><circle cx="82" cy="126" r="38" fill="none" stroke="#2f8c96" stroke-width="5"/><circle cx="82" cy="126" r="10" fill="${CR}"/>
+    <g transform="translate(168 197) scale(2.1 .34) rotate(90)">${face(0,0,0,'A',CO,.95)}</g><path d="M26 186l-14 8M20 172H6" stroke-width="5"/>`,
+  zero:()=>`<rect width="320" height="220" fill="${PE}" stroke="none"/><path d="M160-10 20 230H300Z" fill="#2f8c96" stroke="none"/>
+    ${[[112,84],[136,66],[162,58],[188,66],[210,84],[126,92],[150,84],[176,84],[198,96]].map(([x,y],i)=>`<path d="M${x-15} ${y}c-8-12 4-22 14-16 6-12 22-8 20 4 12 2 12 18 0 20-4 12-20 10-22 2-8 2-16-4-12-10Z" fill="${i%3?CR:'#fbe3a4'}"/>`).join('')}
+    <path d="M96 100h128l-16 112h-96Z" fill="${CR}"/><path d="M96 100h22l8 112h-14ZM139 100h21v112h-14ZM181 100h22l-9 112h-15Z" fill="${CO}"/><path d="M96 100h128l-2 13H98Z" fill="${CR}"/>
+    <path d="M52 60c-8-12 4-22 14-16 6-12 22-8 20 4 12 2 12 18 0 20-4 12-20 10-22 2-8 2-16-4-12-10Z" fill="${CR}" transform="rotate(20 66 56)"/><path d="M238 40c-8-12 4-22 14-16 6-12 22-8 20 4 12 2 12 18 0 20-4 12-20 10-22 2-8 2-16-4-12-10Z" fill="#fbe3a4"/>
+    ${dorso(52,168,-14,CO,.8)}${dorso(270,168,12,CO,.8)}`
+};
+// Um objeto por jeito de jogar: vence com brilho, perde debaixo de chuva
+const OBJ={
+  demora:`<path d="M112 52h96v18h-96ZM112 160h96v18h-96Z" fill="${CO}"/><path d="M122 70h76c0 30-26 32-26 45s26 15 26 45h-76c0-30 26-32 26-45s-26-15-26-45Z" fill="${CR}"/><path d="M134 88h52c-6 14-18 18-26 24-8-6-20-10-26-24ZM128 160c4-18 20-22 32-28 12 6 28 10 32 28Z" fill="${SO}" stroke-width="3"/><path d="M160 112v20" stroke-width="3"/>`,
+  sorte:`<path d="M160 118q6 40 30 62" fill="none" stroke-width="13"/><path d="M160 118q6 40 30 62" fill="none" stroke="#4d9440" stroke-width="6"/>${[0,90,180,270].map(a=>`<path transform="rotate(${a} 160 106)" d="M160 104C116 88 124 40 146 42c9 1 13 8 14 14 1-6 5-13 14-14 22-2 30 46-14 62Z" fill="#7dbb6a"/><path transform="rotate(${a} 160 106)" d="M160 92V74" stroke-width="3"/>`).join('')}`,
+  grito:`<path d="M128 132l14 44h24l-12-46" fill="${PE}"/><path d="M96 92h36l74-42v116l-74-36H96a14 14 0 0 1-14-14v-10a14 14 0 0 1 14-14Z" fill="${CO}"/><path d="M132 92v38" /><ellipse cx="206" cy="108" rx="16" ry="58" fill="${CR}"/><ellipse cx="208" cy="108" rx="6" ry="24" fill="${I}"/><path d="M236 84l22-12M242 108h26M236 132l22 12" stroke-width="7"/>`,
+  cafe:`<path d="M198 98h16a24 24 0 0 1 0 48h-18" fill="none" stroke-width="20"/><path d="M198 98h16a24 24 0 0 1 0 48h-18" fill="none" stroke="${CR}" stroke-width="11"/><path d="M104 82h98v54a36 36 0 0 1-36 36h-26a36 36 0 0 1-36-36Z" fill="${CR}"/><ellipse cx="153" cy="82" rx="49" ry="13" fill="#7a4c32"/><path d="M153 150c-20-14-16-28-8-28 5 0 7 3 8 6 1-3 3-6 8-6 8 0 12 14-8 28Z" fill="${CO}" stroke-width="3"/><ellipse cx="153" cy="180" rx="72" ry="10" fill="${CO}"/><path d="M132 58q-10-12 0-22t0-20M156 58q-10-12 0-22t0-20M180 58q-10-12 0-22t0-20" fill="none"/>`,
+  espia:`<path d="M146 88h28v34h-28Z" fill="${CO}"/><path d="M112 58h36l8 88H88ZM208 58h-36l-8 88h68Z" fill="${PE}"/><path d="M108 44h42v18h-42ZM170 44h42v18h-42Z" fill="${I}"/><circle cx="120" cy="148" r="35" fill="${CR}"/><circle cx="200" cy="148" r="35" fill="${CR}"/><circle cx="120" cy="148" r="24" fill="${CE}"/><circle cx="200" cy="148" r="24" fill="${CE}"/><path d="M108 144q4-10 14-10M188 144q4-10 14-10" fill="none" stroke="#fff" stroke-width="6"/>`,
+  juiz:`<path d="M98 74 80 40" stroke-width="7"/><circle cx="76" cy="36" r="13" fill="none" stroke-width="7"/><path d="M96 82h132v36h-46a46 46 0 1 1-86-8Z" fill="${CO}"/><path d="M150 82h32v16h-32Z" fill="${I}"/><circle cx="138" cy="128" r="24" fill="${CR}"/><circle cx="142" cy="132" r="10" fill="${SO}"/><path d="M240 78l20-12M246 98h24M240 118l20 12" stroke-width="7"/>`,
+  blefe:`<path d="M84 60q30 14 62 0c8 50-2 84-32 92-32-14-40-50-30-92Z" fill="${CR}" transform="rotate(-10 115 104)"/><path d="M96 92q8-9 17 0M122 88q8-9 17 0" fill="none"/><path d="M98 114q20 22 42-6-4 32-22 32-16 0-20-26Z" fill="${CO}"/><path d="M162 72q34 14 70 0c8 54-4 92-36 100-34-14-44-54-34-100Z" fill="${PE}" transform="rotate(10 196 120)"/><g fill="none" stroke="#fff"><path d="M180 104q9 9 18 2M212 110q9 7 18-2"/><path d="M176 148q18-22 38 6"/></g>`,
+  foguete:`<path d="M146 152q14 52 14 52t14-52Z" fill="${SO}"/><path d="M130 118l-30 32 6 22 28-16M190 118l30 32-6 22-28-16" fill="${PE}"/><path d="M160 20c34 30 40 76 28 134h-56c-12-58-6-104 28-134Z" fill="${CR}"/><path d="M160 20c12 10 21 23 26 38h-52c5-15 14-28 26-38Z" fill="${CO}"/><circle cx="160" cy="92" r="17" fill="${CE}"/><path d="M160 126v30" stroke-width="6"/>`
+};
+const chuva=`<path d="M92 50c-22 0-24-28-2-30 2-22 36-24 42-8 12-16 44-10 42 10 22-2 26 26 4 28Z" fill="${CR}"/><path d="M98 64l-6 16M126 64l-6 16M154 64l-6 16M180 62l-6 16" stroke="${CR}" stroke-width="5"/>`;
+const jeitoV=k=>`<rect width="320" height="220" fill="${{demora:CE,sorte:CR,grito:SO,cafe:LI,espia:SO,juiz:CE,blefe:SO,foguete:LI}[k]}" stroke="none"/>${raios(160,112,14,104,190,{demora:SO,sorte:SO,grito:CR,cafe:SO,espia:CR,juiz:CR,blefe:CR,foguete:SO}[k])}${dorso(52,150,-18,PE,1.05)}${face(270,152,18,'A',CO,1.05)}${OBJ[k]}`;
+const jeitoP=k=>`<rect width="320" height="220" fill="#35469c" stroke="none"/><path d="M0 172h320v48H0Z" fill="#5a6bc4"/>${face(48,188,-70,'7',CO,.85)}${dorso(274,190,64,CO,.85)}<g transform="translate(42 34) rotate(${k==='sorte'?35:-16} 130 120) scale(.86)">${OBJ[k]}</g><g transform="translate(20 6)">${chuva}</g>`;
+const arte=(k,q)=>`<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="${I}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${k==='vence'?(OBJ[q]?jeitoV(q):ART[q]()):k==='perde'?(q==='batida'?ART.bico():q==='escond'?ART.cofre():jeitoP(q)):ART[k]()}</g></svg>`;
+
+
+// ---------- Personagens originais ----------
+// m: true quando esta mal no placar ou perdeu
+const zoio=(x,y,m,pele,e=1,r=12)=>m
+  ?`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x}" cy="${y+4}" r="5" fill="${I}" stroke="none"/><path d="M${x-13*e} ${y-14}l${26*e}-8" stroke-width="5"/>`
+  :`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+3}" cy="${y+3}" r="5" fill="${I}" stroke="none"/><path d="M${x-r} ${y}a${r} ${r} 0 0 1 ${2*r} 0Z" fill="${pele}"/>`;
+const lagrima=(x,y)=>`<path d="M${x} ${y}q-10 15 0 20 10-5 0-20Z" fill="${CE}" stroke-width="3"/>`;
+const boca=(x,y,m,w=16)=>m?`<path d="M${x-w*.8} ${y+7}q${w*.8}-14 ${w*1.6} 0" fill="none"/>`:`<path d="M${x-w} ${y}q${w} 14 ${w*2}-3" fill="none"/>`;
+const PERSO={
+  capivara:['Capivara',m=>`<rect width="320" height="220" fill="${CE}" stroke="none"/><path d="M0 120h320v100H0Z" fill="#7fc3d6" stroke="none"/><path d="M20 142q14-9 28 0t28 0M244 150q14-9 28 0t28 0M30 190q12-8 24 0M262 194q12-8 24 0" fill="none" stroke="#fff"/><path d="M36 60q-12-14 0-26t0-24M284 66q-12-14 0-26t0-24" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M70 230c0-46 30-62 90-62s90 16 90 62Z" fill="#fff"/><path d="M128 168l32 40 32-40" fill="#e3e8f2"/><circle cx="104" cy="60" r="15" fill="#8a5230"/><circle cx="216" cy="60" r="15" fill="#8a5230"/>
+    <path d="M96 92c0-32 24-48 64-48s64 16 64 48v52c0 30-24 44-64 44s-64-14-64-44Z" fill="#b9794a"/><path d="M112 138c0-26 18-36 48-36s48 10 48 36-18 42-48 42-48-16-48-42Z" fill="#8f5832"/><path d="M142 122l8 9M178 122l-8 9" stroke-width="7"/>${boca(160,154,m)}${zoio(124,88,m,'#b9794a')}${zoio(196,88,m,'#b9794a',-1)}${m?lagrima(110,102):''}
+    <path d="M118 44q42-22 84 0l-4-22q-38-16-76 0Z" fill="${CO}"/><path d="M136 18v20M160 14v20M184 18v20" stroke="${CR}"/>`],
+  ganso:['Ganso',m=>`<rect width="320" height="220" fill="#8fa9dc" stroke="none"/><path d="M30 20l-8 24M80 60l-8 24M40 120l-8 24M270 24l-8 24M296 90l-8 24M246 110l-8 24M100 10l-6 18M230 60l-6 18" stroke="#fff"/>
+    <path d="M62 230c4-52 38-70 98-70s94 18 98 70Z" fill="${SO}"/><path d="M160 176v50" /><circle cx="172" cy="196" r="4" fill="${I}"/><path d="M112 172c0-20 20-28 48-28s48 8 48 28-20 22-48 22-48-2-48-22Z" fill="#e0b23c"/>
+    <path d="M132 172V84c0-34 14-52 38-52s40 18 40 42-14 36-28 40v58c-12 8-38 8-50 0Z" fill="#fff"/><path d="M196 62l62 10c8 2 8 12 0 14l-62 10c-10-8-10-26 0-34Z" fill="#f29a3f"/><path d="${m?'M202 82q26-8 54 2':'M200 78q30 8 58 0'}" fill="none"/>${zoio(176,62,m,'#fff',1,11)}${m?lagrima(170,76):''}
+    <path d="M122 58c2-34 28-46 52-42 18 3 28 12 32 24-22-6-50-6-84 18Z" fill="${SO}"/>`],
+  gata:['Gata',m=>`<rect width="320" height="220" fill="${CO}" stroke="none"/><circle cx="160" cy="108" r="96" fill="${SO}" stroke="none"/>
+    <path d="M66 230c2-46 32-62 94-62s92 16 94 62Z" fill="${PE}"/><path d="M118 170l42 44 42-44-14-10h-56Z" fill="${CR}"/><path d="M118 170l-18 14 34 34M202 170l18 14-34 34" fill="#2f8c96"/>
+    <path d="M96 100 88 22l48 34h48l48-34-8 78c0 48-26 76-64 76s-64-28-64-76Z" fill="#3a2f57"/><path d="M102 56l-3-16 14 10ZM218 56l3-16-14 10Z" fill="#f49ac1" stroke-width="3"/>
+    <path d="M94 ${m?104:88}h132" stroke-width="7"/><path d="M100 ${m?104:88}h54c0 24-10 32-27 32s-27-10-27-32ZM166 ${m?104:88}h54c0 22-10 32-27 32s-27-8-27-32Z" fill="${I}"/><path d="M110 ${m?112:96}l10 10M176 ${m?112:96}l10 10" stroke="#fff"/>${m?`${zoio(127,90,true,'')}${zoio(193,90,true,'',-1)}`:''}
+    <path d="M152 134h16l-8 8Z" fill="#f49ac1"/><g stroke="#fff">${boca(160,150,m,13)}</g><path d="M92 132l-32-5M92 144l-30 6M228 132l32-5M228 144l30 6" stroke-width="3"/>`],
+  jacare:['Jacaré',m=>`<rect width="320" height="220" fill="#f7c8a0" stroke="none"/><circle cx="262" cy="50" r="28" fill="${CO}"/><path d="M34 220V96M34 100C10 78-6 84-14 100M34 100c-10-28 6-42 22-46M34 100c22-20 44-14 54 4" stroke="#4d9440" stroke-width="11" fill="none"/>
+    <path d="M58 230c2-44 34-60 102-60s100 16 102 60Z" fill="#f49ac1"/>${[[92,200],[128,212],[214,208],[242,214],[190,190]].map(([x,y])=>`<g stroke-width="2.5">${[0,72,144,216,288].map(a=>`<ellipse transform="rotate(${a} ${x} ${y})" cx="${x}" cy="${y-8}" rx="5" ry="8" fill="${CR}"/>`).join('')}<circle cx="${x}" cy="${y}" r="4" fill="${SO}"/></g>`).join('')}
+    <circle cx="120" cy="54" r="22" fill="#69b158"/><circle cx="200" cy="54" r="22" fill="#69b158"/><path d="M104 62c10-14 102-14 112 0 6 24 30 48 30 76 0 32-34 46-86 46s-86-14-86-46c0-28 24-52 30-76Z" fill="#69b158"/>
+    <path d="M80 142q80 ${m?-26:30} 160 0" fill="none"/>${[96,122,186,212].map(x=>`<path d="M${x} ${m?133:149}l6 13 7-12" fill="#fff" stroke-width="3"/>`).join('')}<path d="M140 104l6 7M180 104l-6 7" stroke-width="7"/>${zoio(120,52,m,'#69b158')}${zoio(200,52,m,'#69b158',-1)}${m?lagrima(100,72):''}`],
+  lhama:['Lhama',m=>`<rect width="320" height="220" fill="${SO}" stroke="none"/><path d="M0 170 66 96l44 50 60-80 70 84 30-30 50 56v44H0Z" fill="#e59a5c" stroke="none"/>
+    <path d="M52 230c6-44 44-58 108-58s102 14 108 58Z" fill="#8e2f4f"/><path d="M60 208l16-14 16 14 16-14 16 14 16-14 16 14 16-14 16 14 16-14 16 14 16-14 16 14 14-12" fill="none" stroke="${SO}" stroke-width="6"/>
+    <path d="M118 184V92h84v92c-20 12-64 12-84 0Z" fill="${CR}"/><path d="M118 52C98 20 104 2 116 4s18 26 20 44ZM202 52c20-32 14-50 2-48s-18 26-20 44Z" fill="${CR}"/>
+    <path d="M108 84c0-34 20-48 52-48s52 14 52 48c0 40-18 62-52 62s-52-22-52-62Z" fill="${CR}"/><path d="M116 52c-8-20 12-28 20-20 4-14 28-16 34-2 10-10 32-2 28 18-22 10-54 12-82 4Z" fill="#fff"/><ellipse cx="160" cy="116" rx="28" ry="24" fill="#e9d5b8"/><path d="M152 106h16l-8 8Z" fill="${I}"/>${boca(160,124,m,12)}${zoio(130,82,m,CR)}${zoio(190,82,m,CR,-1)}${m?lagrima(118,98):''}
+    ${[CO,PE,'#f49ac1',PE,CO].map((c,i)=>`<circle cx="${124+i*18}" cy="${166+[0,5,7,5,0][i]}" r="8" fill="${c}"/>`).join('')}`],
+  pombo:['Pombo',m=>`<rect width="320" height="220" fill="#f49ac1" stroke="none"/><path d="M0 92h46v128H0ZM54 60h52v160H54ZM222 76h48v144h-48ZM278 40h50v180h-50Z" fill="#dd7fab" stroke="none"/>
+    <path d="M56 230c2-52 40-72 104-72s102 20 104 72Z" fill="${I}"/><path d="M110 176c8 28 92 28 100 0" fill="none" stroke-width="14"/><path d="M110 176c8 28 92 28 100 0" fill="none" stroke="${SO}" stroke-width="7" stroke-dasharray="9 5"/><circle cx="160" cy="208" r="15" fill="${SO}"/><path d="M160 200l6 8-6 8-6-8Z" fill="${CO}" stroke-width="2.5"/>
+    <path d="M114 176c-8-26-8-40-4-66 6-40 24-60 52-60s46 22 50 58c4 28 4 42-4 68-26 14-68 14-94 0Z" fill="#8a94b8"/><path d="M112 146c22 12 76 12 98 0l-2 30c-26 14-68 14-94 0Z" fill="#4fa389"/>
+    <path d="M146 108q14-16 28 0l-14 34Z" fill="${SO}"/><path d="M144 108c0-12 32-12 32 0Z" fill="#fff"/>${m?'<path d="M136 146q24-12 48 0" fill="none"/>':''}<circle cx="130" cy="94" r="17" fill="${CO}"/><circle cx="192" cy="94" r="17" fill="${CO}"/>${zoio(130,94,m,CO,1,11)}${zoio(192,94,m,CO,-1,11)}${m?lagrima(112,110):''}
+    <path d="M104 66c4-32 28-46 58-46 28 0 48 14 52 42Z" fill="${PE}"/><path d="M200 50c26-2 44 4 50 14-14 4-34 2-46-2Z" fill="${PE}"/><circle cx="160" cy="20" r="5" fill="${PE}"/>`],
+  tubarao:['Tubarão',m=>`<rect width="320" height="220" fill="#35469c" stroke="none"/><path d="M0 0h70v220H0ZM250 0h70v220h-70Z" fill="#2b3a86" stroke="none"/><path d="M30 0v220M290 0v220" stroke="#4a5cb8" stroke-width="3"/>
+    <path d="M60 230c2-46 36-62 100-62s98 16 100 62Z" fill="#4b4166"/><path d="M124 172l36 50 36-50Z" fill="#fff"/><path d="M152 182h16l8 42h-32Z" fill="${CO}"/><path d="M124 172l-20 12 34 42M196 172l20 12-34 42" fill="#5d5280"/>
+    <path d="M160 8c44 24 66 62 66 104 0 44-28 70-66 70s-66-26-66-70c0-42 22-80 66-104Z" fill="#8db4d2"/><path d="M102 134c18-14 98-14 116 0-4 30-28 48-58 48s-54-18-58-48Z" fill="#fff" />
+    ${m?'<path d="M124 164q36-32 72 0Z" fill="#8c1c3a"/><path d="M132 158l7 6 7-14 7 14 7-18 7 18 7-14 7 14 7-6" fill="#fff" stroke-width="2.5"/>':'<path d="M118 138q42 14 84 0-6 32-42 32t-42-32Z" fill="#8c1c3a"/><path d="M120 139l9 13 9-10 10 12 12-11 12 11 10-12 9 10 9-13" fill="#fff" stroke-width="2.5"/>'}
+    <path d="M150 78l4 7M170 78l-4 7" stroke-width="5"/>${zoio(122,100,m,'#8db4d2')}${zoio(198,100,m,'#8db4d2',-1)}${m?lagrima(108,114):''}<path d="M204 34q18-6 22 10M94 44q-12-2-18 10" fill="none" stroke="#fff"/>`],
+  ovelha:['Ovelha',m=>`<rect width="320" height="220" fill="#7dbb6a" stroke="none"/>${[[30,40],[80,150],[290,60],[262,160],[40,196],[236,26]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#95cb84" stroke="none"/>`).join('')}
+    <path d="M62 230c2-46 36-62 98-62s96 16 98 62Z" fill="#f49ac1"/><path d="M126 170c4 22 20 40 34 50 14-10 30-28 34-50Z" fill="${CR}"/><path d="M126 170c4 22 20 40 34 50M194 170c-4 22-20 40-34 50" stroke="#fff" stroke-width="9" fill="none"/>
+    <path d="M98 88c-28-6-42 6-44 18 18 10 34 6 46-2ZM222 88c28-6 42 6 44 18-18 10-34 6-46-2Z" fill="#4b4166"/><path d="M106 86c0-26 22-40 54-40s54 14 54 40c0 54-20 92-54 92s-54-38-54-92Z" fill="#4b4166"/>
+    <path d="M104 82c-20-6-18-32 2-34 0-20 26-28 38-14 10-16 36-14 42 2 18-10 40 6 32 24 16 8 10 28-6 26-10 12-28 10-34 0-10 12-30 10-36-2-8 10-28 10-38-2Z" fill="#fff"/>
+    ${[[114,44,-18],[160,32,0],[206,46,18]].map(([x,y,a])=>`<g transform="rotate(${a} ${x} ${y})"><rect x="${x-20}" y="${y-10}" width="40" height="20" rx="9" fill="${CO}"/><path d="M${x-9} ${y-10}v20M${x+3} ${y-10}v20" stroke-width="3"/></g>`).join('')}
+    ${zoio(136,106,m,'#4b4166')}${zoio(184,106,m,'#4b4166',-1)}<g stroke="#fff">${boca(160,152,m,12)}<path d="M150 134l5 5M170 134l-5 5"/></g>${m?lagrima(120,122):''}`],
+  pinhao:['Pinhão',m=>`<rect width="320" height="220" fill="#cfe3e8" stroke="none"/><path d="M52 220V96M268 220V84" stroke="#7a4c32" stroke-width="13"/><path d="M8 84q44 34 88 0M20 60q32 24 64 0M220 72q48 36 96 0M234 48q34 24 68 0" fill="none" stroke="${PE}" stroke-width="15"/>
+    <path d="M160 14c44 34 70 84 62 136-6 40-30 62-62 62s-56-22-62-62c-8-52 18-102 62-136Z" fill="#9b4a2c"/><path d="M160 14c18 14 32 30 43 48-26-10-60-10-86 0 11-18 25-34 43-48Z" fill="#f1cf94"/><path d="M118 92c-8 22-10 40-6 60" fill="none" stroke="#d18a63" stroke-width="7"/>
+    <path d="M100 164c30 20 90 20 120 0l6 26c-34 24-98 24-132 0Z" fill="${CO}"/><path d="M196 178l34 4-6 40-24-4Z" fill="${CO}"/><path d="M120 172l4 26M150 178v26M180 176l-2 26" stroke="${CR}"/>
+    ${zoio(136,112,m,'#9b4a2c')}${zoio(184,112,m,'#9b4a2c',-1)}${boca(160,140,m)}${m?lagrima(122,128):''}`],
+  coxinha:['Coxinha',m=>`<rect width="320" height="220" fill="${PE}" stroke="none"/><path d="M0 0h320v44H0Z" fill="${CR}"/>${[0,2,4,6].map(i=>`<path d="M${i*40+20} 0h40v44h-40Z" fill="${CO}" stroke="none"/>`).join('')}<path d="M0 44q20 22 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0" fill="${CR}"/>
+    <path d="M160 34c10 40 72 62 72 118 0 38-30 58-72 58s-72-20-72-58c0-56 62-78 72-118Z" fill="#e09a3e"/>${[[112,140],[122,176],[206,136],[202,178],[160,78],[146,196],[180,94]].map(([x,y])=>`<path d="M${x} ${y}l7 4" stroke="#a9651d"/>`).join('')}
+    <path d="M94 184h132l-14 44H108Z" fill="#fff"/><path d="M112 184l6 40M140 184l3 40M168 184l-2 40M196 184l-6 40" stroke-width="3"/>
+    ${zoio(136,122,m,'#e09a3e')}${zoio(184,122,m,'#e09a3e',-1)}<path d="M160 144c-10-10-28-8-36 6 12 6 28 6 36 0 8 6 24 6 36 0-8-14-26-16-36-6Z" fill="${I}"/>${boca(160,164,m,11)}${m?lagrima(120,136):''}`],
+  polvo:['Polvo',m=>`<rect width="320" height="220" fill="#8e2f4f" stroke="none"/><circle cx="160" cy="96" r="92" fill="#a8415f" stroke="none"/>${face(54,96,-20,'A',CO,.95)}${face(266,96,20,'K',PE,.95)}${dorso(84,176,-32,PE,.8)}${dorso(236,176,32,PE,.8)}
+    <path d="M112 168c-30 10-52-10-50-40M208 168c30 10 52-10 50-40M126 186c-10 24-28 32-50 26M194 186c10 24 28 32 50 26" fill="none" stroke-width="25"/><path d="M112 168c-30 10-52-10-50-40M208 168c30 10 52-10 50-40M126 186c-10 24-28 32-50 26M194 186c10 24 28 32 50 26" fill="none" stroke="#f29a3f" stroke-width="16"/>
+    <path d="M160 14c44 0 70 30 68 74-2 30-14 44-16 70-2 22-14 40-22 58-8-8-14-14-30-14s-22 6-30 14c-8-18-20-36-22-58-2-26-14-40-16-70-2-44 24-74 68-74Z" fill="#f29a3f"/><circle cx="196" cy="46" r="8" fill="#f7bd7c" stroke="none"/><circle cx="210" cy="66" r="5" fill="#f7bd7c" stroke="none"/>
+    <path d="M96 60c40-14 88-14 128 0l-4-18c-36-14-84-14-120 0Z" fill="#7dbb6a"/>${zoio(134,98,m,'#f29a3f')}${zoio(186,98,m,'#f29a3f',-1)}${boca(160,128,m)}${m?lagrima(120,114):''}`],
+  abacate:['Abacate',m=>`<rect width="320" height="220" fill="#f49ac1" stroke="none"/><path d="M0 150h320v70H0Z" fill="${CR}"/><path d="M40 150V60h52v90M228 150V60h52v90" fill="${CE}"/><path d="M66 60v90M254 60v90" />
+    <path d="M160 12c34 0 40 34 50 62 12 32 26 48 26 82 0 40-32 60-76 60s-76-20-76-60c0-34 14-50 26-82 10-28 16-62 50-62Z" fill="#4d7a35"/><path d="M160 28c22 0 28 28 38 54 10 28 22 42 22 72 0 30-26 46-60 46s-60-16-60-46c0-30 12-44 22-72 10-26 16-54 38-54Z" fill="#d9e59a"/>
+    <circle cx="160" cy="158" r="32" fill="#7a4c32"/><path d="M142 146q6-10 16-10" fill="none" stroke="#c08a63" stroke-width="6"/>
+    <path d="M112 62c16-10 80-10 96 0l-3 13c-24-7-66-7-90 0Z" fill="${CO}"/><path d="M206 68l20 12-12 6 8 14-22-18Z" fill="${CO}"/>
+    ${zoio(140,94,m,'#d9e59a',1,11)}${zoio(180,94,m,'#d9e59a',-1,11)}${boca(160,113,m,12)}${m?lagrima(126,108):''}`]
+};
+const PK=Object.keys(PERSO);
+const desenhoP=(k,m)=>`<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="${I}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${PERSO[k][1](m)}</g></svg>`;
+
+// ---------- Jogadores ----------
+const okImg=x=>typeof x==='string'&&(PERSO[x.slice(2)]&&x.startsWith('p:')||/^(\/_blob\/[\w.-]+|data:image\/(jpeg|png|webp);base64,[\w+/=]+)$/.test(x))?x:'';
+// Cor da carta e cor do texto sobre ela
+const CORES=[['#f0694d','#231a35'],['#1f6f78','#fff'],['#f6cd5b','#231a35'],['#f49ac1','#231a35'],['#35469c','#fff'],['#7dbb6a','#231a35'],['#8e2f4f','#fff'],['#9fd3e6','#231a35'],['#f29a3f','#231a35'],['#7a4c32','#fff']];
+// Jeito de jogar: define desenho, titulos e frases da carta principal
+const JEITOS={
+  batida:{n:'Bate do nada',v:'Bati, Tchau!',p:'Olha o Bico',m:'Pega com a mão cheia, faz um bico enorme.'},
+  escond:{n:'Esconde o jogo',v:'Ninguém Viu',p:'Escondeu Demais',m:'Segura as cartas quietinha e bate do nada.'},
+  demora:{n:'Pensa demais',v:'Valeu a Espera',p:'Dormiu no Ponto',m:'Pensa tanto que dá tempo de pedir pizza.'},
+  sorte:{n:'Vai na sorte',v:'Foi Sem Querer',p:'A Sorte Acabou',m:'Não lembra a regra, mas lembra de ganhar.'},
+  grito:{n:'Fala alto',v:'Eu Avisei!',p:'Ficou sem Voz',m:'Avisa a mesa inteira antes de bater.'},
+  cafe:{n:'Vive de café',v:'Força do Café',p:'Café Frio',m:'Só embaralha depois do segundo café.'},
+  espia:{n:'Repara em tudo',v:'Eu Vi Tudo',p:'Viu Demais',m:'Sabe as cartas de todos, menos as próprias.'},
+  juiz:{n:'Dita as regras',v:'Regra é Regra',p:'Quer Ver o VAR',m:'Aparece com uma regra nova por partida.'},
+  blefe:{n:'Faz teatro',v:'Cara de Paisagem',p:'Blefe Furado',m:'Suspira triste com a mão perfeita.'},
+  foguete:{n:'Joga correndo',v:'Vapt Vupt',p:'Sem Freio',m:'Joga primeiro, olha a mesa depois.'}
+};
+// titulos da versao anterior, trocados pelos novos se ninguem editou
+const ANTES={batida:{v:'Dona da Batida',p:'O Bico'},escond:{v:'Jogo Escondido',p:'Cofre Arrombado'},demora:{v:'Jogada Eterna',p:'Tempo Esgotado'},sorte:{v:'Sorte de Estreia',p:'Azar no Jogo'},grito:{v:'No Grito',p:'Ficou sem Voz'},cafe:{v:'Força do Café',p:'Café Frio'},espia:{v:'Olho no Baralho',p:'Viu Demais'},juiz:{v:'Regra é Regra',p:'Falta Técnica'},blefe:{v:'Cara de Paisagem',p:'Blefe Furado'},foguete:{v:'Modo Foguete',p:'Sem Combustível'}};
+const JK=Object.keys(JEITOS);
+const criar=(id,nome,cor,jeito)=>{const J=JEITOS[jeito];return{id,nome,cor,jeito,v:J.v,p:J.p,m:J.m,img:'',fora:false}};
+const normJog=(d,i)=>{const jeito=JEITOS[d.jeito]?d.jeito:JK[i%JK.length],J=JEITOS[jeito],A=ANTES[jeito];return{id:String(d.id),nome:String(d.nome||'Jogador '+(i+1)),cor:CORES[d.cor]?+d.cor:i%CORES.length,jeito,v:!d.v||d.v===A.v?J.v:String(d.v),p:!d.p||d.p===A.p?J.p:String(d.p),m:String(d.m||J.m),img:okImg(d.img),fora:!!d.fora}};
+const PRIMEIROS=['ganso','gata',...PK.filter(k=>k!=='ganso'&&k!=='gata')];
+const CASTIGOS=['Lavar a louça de hoje','Fazer o café','Embaralhar nas próximas três partidas','Um minuto inteiro de elogios para quem venceu','Dançar uma música até o fim','Buscar água sempre que pedirem','Quem venceu escolhe o filme','Fazer um bico por 30 segundos'];
+const num=(v,d)=>v==null||v===''||!isFinite(+v)?d:+v;
+const normConf=d=>{
+  let js=Array.isArray(d.jogadores)&&d.jogadores.length>1?d.jogadores.filter(x=>x&&x.id).map(normJog):[0,1].map(i=>{
+    const x=criar('j'+i,String(d.nomes?.[i]??['Nanda','Maria'][i]),i,JK[i]),o=d.perf?.[i];
+    if(o)'vp'.split('').forEach(k=>{if(o[k])x[k]=String(o[k])});return normJog(x,i);
+  });
+  if(!(d.ver>=7))js=js.map((x,i)=>x.img?x:{...x,img:'p:'+PRIMEIROS[i%PK.length]});
+  return{ver:7,jogadores:js,imgs:(Array.isArray(d.imgs)?d.imgs:[]).map(okImg).filter(Boolean),limite:num(d.limite,100),castigos:Array.isArray(d.castigos)&&d.castigos.length?d.castigos.map(String):[...CASTIGOS]};
+};
+let conf=normConf({}),jogos=[],aba='placar',folha=null,edita=null,quem=null,verAlbum=null,assets=null,db=null,pend=0,fila=Promise.resolve(),pronto=false,anima=null,sorteando=false;
+let som=true;try{som=localStorage.getItem('pontinhoSom')!=='0'}catch{}
+const J=id=>conf.jogadores.find(x=>x.id===id)||{id,nome:'Alguém',cor:9,...JEITOS.sorte,jeito:'sorte'};
+const nome=id=>J(id).nome;
+
+// ---------- Regras: quem chega ao limite sai, vence quem sobrar ----------
+// rodada: {b: quem bateu, p: {jogador: pontos}, c: {jogador: cartas}}
+const totais=(j,n=j.rodadas.length)=>{const t={};j.jog.forEach(q=>t[q]=0);j.rodadas.slice(0,n).forEach(r=>{for(const q in r.p)if(q in t)t[q]+=r.p[q]});return t};
+const estado=j=>{
+  const t={},fora=[];j.jog.forEach(q=>t[q]=0);
+  if(j.modo==='ganha'){const x=totais(j),g=j.jog.find(q=>x[q]>=j.limite)??null;return{t:x,vivos:j.jog,g,ordem:g?[g,...j.jog.filter(q=>q!==g)]:[]}}
+  j.rodadas.forEach(r=>{
+    for(const q in r.p)if(q in t)t[q]+=r.p[q];
+    j.jog.filter(q=>t[q]>=j.limite&&!fora.includes(q)).sort((a,b)=>t[b]-t[a]).forEach(q=>fora.push(q));
+  });
+  const vivos=j.jog.filter(q=>!fora.includes(q)),g=vivos.length===1?vivos[0]:vivos.length?null:fora[fora.length-1];
+  return{t,vivos,g,ordem:g?[g,...[...fora].reverse().filter(q=>q!==g)]:[]};
+};
+const vencedor=j=>estado(j).g;
+const maiorDe=r=>Object.keys(r.p).reduce((a,q)=>a==null||r.p[q]>r.p[a]?q:a,null);
+const novo=jog=>({id:novoId(),inicio:Date.now(),fim:null,limite:conf.limite,jog:[...jog],rodadas:[]});
+const normJogo=d=>{
+  if(!d||!Array.isArray(d.rodadas)||typeof d.inicio!=='number')return null;
+  if(Array.isArray(d.jog))return{...d,rodadas:d.rodadas.map(r=>({b:r.b,p:{...r.p},c:{...r.c}}))};
+  // partidas do formato antigo, de duas pessoas
+  return{...d,jog:['j0','j1'],rodadas:d.rodadas.map(r=>{const q='j'+(d.modo==='ganha'?r.b:1-r.b);return{b:'j'+r.b,p:{[q]:r.v},c:r.c?{[q]:[...r.c]}:{}}})};
+};
+let rascunho=novo(['j0','j1']);
+const atual=()=>jogos[0]||rascunho;
+const copia=()=>clone(atual());
+
+const FRASES=[
+  ['Só {v}? {o} escapou dessa.','{v} pontinhos. Fica de brinde, {o}.','Bati rápido. {o} nem sentou direito.'],
+  ['{v} para {o}. De nada.','Mais {v} na conta de {o}.','{o}, não precisava guardar tudo isso.'],
+  ['{v} de uma vez, {o}? Eita.','{o} estava montando um baralho novo.','{o} segurou demais: {v} pontos.'],
+  ['{v} pontos! Um minuto de silêncio por {o}.','{o} levou {v}. Alguém busca uma água.']
+];
+// A linha da carta conta o que aconteceu de verdade na partida
+const historia=(k,j,t,bat,susto)=>({
+  vence:`${bat} ${bat===1?'batida':'batidas'} e nenhum remorso.`,
+  passeio:t?`Levou só ${t} ${t===1?'ponto':'pontos'} a partida inteira.`:'Saiu da mesa com zero. Zero!',
+  virada:'Esteve 40 pontos atrás. Esteve.',
+  fio:`Faltou ${j.limite-t} para estourar. Mas faltou.`,
+  perde:susto>=40?`Levou ${susto} de uma vez e culpou o baralho.`:'Foi de pouquinho em pouquinho.',
+  trave:'Quase ganhou. Vai lembrar disso o ano todo.',
+  atropelo:`Tomou ${t} pontos e ainda guardou as cartas.`,
+  zero:'Não bateu nenhuma vez. O lanche estava bom.'
+})[k];
+const fala=j=>{
+  const n=j.rodadas.length;if(!n)return'Cartas na mesa! Toque em quem bateu.';
+  const r=j.rodadas[n-1],o=maiorDe(r),v=r.p[o]||0,f=FRASES[v<12?0:v<30?1:v<50?2:3];
+  const antes=estado({...j,rodadas:j.rodadas.slice(0,-1)}).vivos,sai=antes.filter(q=>!estado(j).vivos.includes(q));
+  let s=0;for(let i=n-1;i>=0&&j.rodadas[i].b===r.b;i--)s++;
+  const x=sai.length?`Tchau, ${sai.map(nome).join(' e ')}! Já pode ir lavando a louça.`:s>=3?`${s} seguidas. Alguém embaralha direito?`:f[(n*7+v)%f.length].replace('{v}',v).replace('{o}',o?nome(o):'gente');
+  return nome(r.b)+': “'+x+'”';
+};
+const pior40=(j,g)=>j.rodadas.some((_,i)=>{const t=totais(j,i+1);return t[g]-Math.min(...j.jog.filter(q=>q!==g).map(q=>t[q]))>=40});
+const CONQ=[
+  ['1','Primeira coroa','Vencer uma partida',(j,p,h)=>h.wins>=1],
+  ['3','Trinca de batidas','Bater três vezes seguidas',(j,p)=>{let s=0;return j.rodadas.some(r=>(s=r.b===p?s+1:0)>=3)}],
+  ['50','Mão pesada','Fazer alguém levar 50 pontos ou mais em uma rodada',(j,p)=>j.rodadas.some(r=>r.b===p&&Object.values(r.p).some(v=>v>=50))],
+  ['80','Por um fio','Vencer já quase estourando',(j,p,h,g,t)=>g===p&&t[p]/j.limite>=.8],
+  ['20','Passeio','Vencer sem quase levar pontos',(j,p,h,g,t)=>g===p&&t[p]/j.limite<=.2],
+  ['40','Virada','Vencer depois de estar 40 pontos pior',(j,p,h,g)=>g===p&&pior40(j,p)],
+  ['5+','Rei da mesa cheia','Vencer com cinco pessoas ou mais',(j,p,h,g)=>g===p&&j.jog.length>=5],
+  ['3x','Em chamas','Vencer três partidas seguidas',(j,p,h)=>h.seq>=3],
+  ['25','Lenda da mesa','Vencer 25 partidas',(j,p,h)=>h.wins>=25]
+];
+CONQ[6][1]='Mesa cheia';
+const conquistas=lista=>{
+  const tem=CONQ.map(()=>new Set()),H={};
+  [...lista].sort((a,b)=>a.inicio-b.inicio).forEach(j=>{
+    const{g,t}=estado(j);if(!g)return;
+    j.jog.forEach(p=>{const h=H[p]??={wins:0,seq:0};if(p===g){h.wins++;h.seq++}else h.seq=0;
+      CONQ.forEach((c,i)=>{if(!tem[i].has(p)&&c[3](j,p,h,g,t))tem[i].add(p)})});
+  });
+  return tem;
+};
+// Qual carta cada pessoa ganha, pelo jeito que a partida aconteceu
+const tipoCarta=(j,p)=>{
+  const{g,t}=estado(j),x=t[g]/j.limite;
+  if(p===g)return pior40(j,g)?'virada':x>=.8?'fio':x<=.2?'passeio':'vence';
+  if(!j.rodadas.some(r=>r.b===p))return'zero';
+  return x>=.8?'trave':x<=.2?'atropelo':'perde';
+};
+const cartaHtml=(j,p)=>{
+  const k=tipoCarta(j,p),T=TIPOS[k],P=J(p),e=estado(j),ganhou=!!T.v,[cf,ck]=CORES[P.cor];
+  const bat=j.rodadas.filter(r=>r.b===p),golpe=Math.max(0,...bat.flatMap(r=>Object.values(r.p))),susto=Math.max(0,...j.rodadas.map(r=>r.p[p]||0));
+  const tit=k==='vence'?P.v:k==='perde'?P.p:T.t,maior=Math.max(...tit.split(/\s+/).map(w=>w.length));
+  const n=Math.max(0,conf.jogadores.findIndex(x=>x.id===p))*8+Object.keys(TIPOS).indexOf(k)+1,d=new Date(j.fim||j.inicio);
+  const frase=historia(k,j,e.t[p],bat.length,susto);
+  return `<div class="cj"><div class="cc" style="--f:${ganhou?cf:'#fbf4e6'};--k:${ganhou?ck:'#231a35'};${ganhou?'':'--w:#fff;'}--ts:${Math.min(9.4,112/Math.max(maior,tit.length*.62)).toFixed(1)}cqw"><div class="tp"><span>${ganhou?'':`<i class="sw" style="background:${cf}"></i>`}${esc(P.nome)}${j.jog.length>2?', '+(e.ordem.indexOf(p)+1)+'º lugar':''}</span><span>${'★'.repeat(T.e)}</span></div><span class="tt g">${esc(tit)}</span><span class="arte">${figura(k,P,true)}</span><div class="bx"><div class="pt"><b class="g">${e.t[p]}</b><small>${ganhou?'venceu':j.modo==='ganha'?'perdeu':'estourou'}</small></div><div class="fr">${esc(frase)}</div><div class="st"><span><b class="g">${bat.length}</b>${bat.length===1?'batida':'batidas'}</span><span><b class="g">${golpe}</b>maior golpe</span><span><b class="g">${susto}</b>pior susto</span></div><div class="ln"><b>Mania</b><span>${esc(P.m)}</span></div><div class="pe2"><span>Nº ${String(n).padStart(3,'0')}</span><span>${d.toLocaleDateString('pt-BR')}</span></div></div></div></div>`;
+};
+
+const raiado=`<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="220" fill="${SO}"/>${raios(160,120,14,110,240,'#f9dc8a')}</svg>`;
+const figura=(k,P,mini)=>{const x=okImg(P.img),ruim=!(TIPOS[k]?.v);return x?(x.startsWith('p:')?desenhoP(x.slice(2),ruim):`${raiado}<img src="${esc(x)}" alt="" draggable="false">`)+(mini?`<span class="inset">${arte(k,P.jeito)}</span>`:''):arte(k,P.jeito)};
+
+// ---------- Sons ----------
+let ac=null;
+const nota=(f,t=0,d=.12,tipo='triangle',v=.18,ate)=>{
+  if(!som)return;
+  try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),q=ac.currentTime+t;o.type=tipo;o.frequency.setValueAtTime(f,q);if(ate)o.frequency.exponentialRampToValueAtTime(ate,q+d);
+    g.gain.setValueAtTime(v,q);g.gain.exponentialRampToValueAtTime(.001,q+d);o.connect(g).connect(ac.destination);o.start(q);o.stop(q+d)}catch{}
+};
+const fanfarra=()=>[523,659,784,1047,784,1047].forEach((f,i)=>nota(f,.5+i*.13,.25,'square',.09));
+
+// ---------- Armazenamento ----------
+const local={ler(){try{return JSON.parse(localStorage.getItem('pontinho'))}catch{return null}},gravar(){try{localStorage.setItem('pontinho',JSON.stringify({conf,jogos}));return true}catch{return false}}};
+const avisar=t=>{$('aviso').textContent=t;$('aviso').hidden=!t};
+const ordenar=l=>l.map(normJogo).filter(Boolean).sort((a,b)=>b.inicio-a.inicio);
+const receber=s=>{jogos=ordenar(s.docs.map(d=>({...d.data(),id:d.id})))};
+const recebeConf=s=>{if(s.exists)conf=normConf(s.data())};
+const enviar=f=>{
+  if(!db){avisar(local.gravar()?'':'Este navegador não deixou salvar o placar.');return}
+  pend++;
+  fila=fila.then(f).then(()=>avisar('')).catch(()=>avisar('Não consegui salvar. Confira a internet e se você tem permissão para editar.')).then(async()=>{
+    if(--pend)return;
+    try{const s=await db.collection('partidas').get(),c=await db.doc('config/app').get();if(!pend){receber(s);recebeConf(c);pintar()}}catch{}
+  });
+};
+const salvarConf=()=>{const c=clone(conf);enviar(()=>db.doc('config/app').set(c));pintar()};
+const salvarJogo=j=>{
+  const g=vencedor(j);j.fim=g?j.fim||Date.now():null;if(!g)delete j.castigo;
+  jogos=[j,...jogos.filter(x=>x.id!==j.id)].sort((a,b)=>b.inicio-a.inicio);
+  const c=clone(j);enviar(()=>db.doc('partidas/'+c.id).set(c));pintar();
+};
+const apagarJogo=id=>{jogos=jogos.filter(j=>j.id!==id);enviar(()=>db.doc('partidas/'+id).delete());pintar()};
+
+// ---------- Tela ----------
+const memo={};
+const por=(id,h)=>{if(memo[id]!==h){memo[id]=h;$(id).innerHTML=h}};
+const etiqueta=(p,x='')=>{const[c,k]=CORES[J(p).cor];return `<span class="et" style="background:${c};color:${k}">${esc(nome(p))}${x}</span>`};
+const tabela=(j,ed)=>{
+  if(!j.rodadas.length)return'';
+  const e=estado(j),linhas=j.rodadas.map((r,i)=>{
+    const t=totais(j,i+1),L=(ed?`<button class="rn" data-i="${i}" aria-label="Corrigir rodada ${i+1}">${i+1}ª</button>`:`<span class="rn">${i+1}ª</span>`);
+    return `<tr${ed?` data-i="${i}"`:''}><td class="name">${L}</td>${j.jog.map(p=>p===r.b?`<td><b>${t[p]}</b><small class="bt">bateu</small></td>`:p in r.p?`<td><b>${t[p]}</b><small>+${r.p[p]}</small></td>`:'<td class="sem"><small>fora</small></td>').join('')}</tr>`;
+  }).reverse().join('');
+  return `<div class="scroll tb"><table><thead><tr><th class="name"><span aria-label="Rodada">Nº</span></th>${j.jog.map(p=>{const[c,k]=CORES[J(p).cor];return `<th style="background:${c};color:${k}">${esc(nome(p))}</th>`}).join('')}</tr></thead><tbody><tr class="agora"><td class="name">Total</td>${j.jog.map(p=>`<td class="g">${e.t[p]}</td>`).join('')}</tr>${linhas}</tbody></table></div>`;
+};
+const quando=x=>{const d=new Date(x.fim||x.inicio);return d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function pintar(){
+  if(!pronto)return;
+  const j=atual(),{t,vivos,g,ordem}=estado(j),N=j.jog.length;
+  $('v-placar').hidden=aba!=='placar';$('v-hist').hidden=aba!=='hist';
+  $('b-hist').textContent=aba==='hist'?'Placar':'Histórico';$('b-hist').setAttribute('aria-pressed',aba==='hist');
+  $('mesa').hidden=!!g;$('fala').hidden=!!g;$('fim').hidden=!g;
+  $('fala').textContent=fala(j);
+  $('mesa').className='mesa '+(N<3?'duas':N<5?'poucas':'lista');
+  por('mesa',j.jog.map(p=>{
+    const P=J(p),[c,k]=CORES[P.cor],x=t[p]/j.limite,out=!vivos.includes(p),r=j.limite-t[p];
+    return `<button class="carta${out?' fora':''}" data-j="${esc(p)}" style="background:${c};color:${k}"${out?' disabled':''} aria-label="${esc(P.nome)}${out?' estourou':' bateu'}. Placar: ${t[p]}"><span class="nome g">${esc(P.nome)}</span><span class="arte">${figura(x>=.55?'perde':'vence',P)}</span><span class="tot g${t[p]>99?' m':''}">${t[p]}</span><span class="trilho"><i style="width:${Math.min(100,x*100)}%"></i></span><span class="falta">${out?'estourou':(r===1?'falta 1':'faltam '+r)+' para '+j.limite}</span><span class="bateu g">${out?'Fora':'Bati!'}</span></button>`;
+  }).join(''));
+  if(g&&!sorteando){
+    const vira=calmo?'':'vira',a=conquistas(jogos.filter(x=>x.id!==j.id)),d=conquistas(jogos),n=j.rodadas.length,ult=ordem[ordem.length-1];
+    const nov=CONQ.flatMap((c,i)=>[...d[i]].filter(p=>!a[i].has(p)).map(p=>`<span>${esc(nome(p))}: ${c[1]}</span>`)).join('');
+    por('fim',`<div class="t g">${esc(nome(g))} venceu!</div><p class="fp">${n} ${n===1?'rodada':'rodadas'}, ${N===2?t[g]+' a '+t[ult]:N+' pessoas na mesa'}</p><div class="campea"><div class="${vira}">${cartaHtml(j,g)}</div></div>${N>2?`<h2>Quem estourou</h2>`:''}<div class="resto${N>2?' varios':''}" tabindex="0" aria-label="Cartas de quem perdeu">${ordem.slice(1).map((p,i)=>`<div><div class="${vira}" style="animation-delay:${.7+Math.min(i,3)*.2}s">${cartaHtml(j,p)}</div></div>`).join('')}</div>${nov?`<div class="nov">${nov}</div>`:''}<div id="cast"${j.castigo?'':' hidden'}>Castigo de ${esc(nome(ult))}<b class="g" id="cast-t">${esc(j.castigo||'')}</b></div><div class="acs"><button class="nova" data-a="nova">Nova partida</button>${j.castigo?'':'<button data-a="cast">Sortear castigo</button>'}<button data-a="quem">Trocar jogadores</button></div>`);
+  }
+  $('b-undo').hidden=!j.rodadas.length;$('b-quem').hidden=!!g;
+  $('dica').textContent=j.rodadas.length?'Toque em uma rodada para corrigir.':'As rodadas aparecem aqui.';
+  por('rodadas',tabela(j,true));
+  if(aba==='hist'){
+    const fs=jogos.filter(x=>vencedor(x)),W={},Q={};fs.forEach(x=>{const w=vencedor(x);W[w]=(W[w]||0)+1;x.jog.forEach(p=>Q[p]=(Q[p]||0)+1)});
+    const todos=conf.jogadores.filter(x=>!x.fora||Q[x.id]).map(x=>x.id),rank=[...todos].sort((a,b)=>(W[b]||0)-(W[a]||0)),mx=Math.max(1,...Object.values(W));
+    por('rank',rank.map(p=>{const[c]=CORES[J(p).cor];return `<div class="rk"><b>${esc(nome(p))}</b><span class="brk"><i style="width:${(W[p]||0)/mx*100}%;background:${c}"></i></span><span class="g">${W[p]||0}</span><small>em ${Q[p]||0} ${Q[p]===1?'partida':'partidas'}</small></div>`}).join(''));
+    if(!todos.includes(verAlbum))verAlbum=todos[0];
+    const col={};[...fs].reverse().forEach(x=>{if(x.jog.includes(verAlbum)){const k=tipoCarta(x,verAlbum);col[k]={j:x,n:(col[k]?.n||0)+1}}});
+    const ks=Object.keys(TIPOS);
+    por('abas',todos.map(p=>`<button data-v="${esc(p)}" aria-pressed="${p===verAlbum}">${esc(nome(p))}</button>`).join(''));
+    por('album',`<p class="q8">${Object.keys(col).length} de ${ks.length} cartas</p><div class="alb">${ks.map(k=>{const c=col[k];return c?`<div><button data-c="${esc(c.j.id)}" aria-label="Abrir carta">${cartaHtml(c.j,verAlbum)}</button><p>${c.n===1?'1 vez':c.n+' vezes'}</p></div>`:`<div class="cj"><div class="verso"><span><b class="g">?</b>${TIPOS[k].d}</span></div></div>`}).join('')}</div>`);
+    const tem=conquistas(fs);
+    por('trof',CONQ.map((c,i)=>{const w=[...tem[i]];return `<article class="${w.length?'':'nao'}"><span class="idx g">${c[0]}</span><strong>${c[1]}</strong><p>${c[2]}</p>${w.length?`<div class="ets">${w.map(p=>etiqueta(p)).join('')}</div>`:''}</article>`}).join(''));
+    const ps=jogos.filter((x,i)=>x.rodadas.length&&(i||vencedor(x)));
+    por('partidas',ps.length?ps.slice(0,200).map(x=>{const e=estado(x),n=x.rodadas.length,l=e.g?e.ordem:[...x.jog].sort((a,b)=>e.t[a]-e.t[b]);return `<div class="part"><div><b>${e.g?esc(nome(e.g))+' venceu':'Parou no meio'}</b><span class="soft">${quando(x)}, ${n} ${n===1?'rodada':'rodadas'}</span><div class="ets">${l.map(p=>etiqueta(p,' '+e.t[p])).join('')}</div>${x.castigo?`<span class="soft">Castigo: ${esc(x.castigo)}</span>`:''}</div><div class="pb"><button data-abre="${esc(x.id)}">Ver jogo</button><button data-del="${esc(x.id)}">Excluir</button></div></div>`}).join(''):'<p class="soft">Os jogos ficam guardados aqui, inclusive os que pararem no meio.</p>');
+  }
+  if($('d-conf').open)pintarLista();
+  if(anima){const a=anima;anima=null;animar(a,g)}
+}
+function animar(a,g){
+  scrollTo({top:0});
+  if(g){nota(300,0,.6,'sawtooth',.2,40);fanfarra();return}
+  const v=Math.max(0,...Object.values(a.p)),n=Math.min(12,Math.max(3,Math.round(v/4)));
+  for(let i=0;i<n;i++)nota(330*Math.pow(1.07,i),.15+i*.055,.09,'square',.07);
+  if(a.saiu)nota(300,.8,.6,'sawtooth',.18,40);
+  if(calmo)return;
+  const m=$('mesa'),t0=performance.now();
+  m.style.setProperty('--f',Math.min(9,1+v/8)+'px');m.classList.add('treme');setTimeout(()=>m.classList.remove('treme'),600);
+  m.querySelectorAll('[data-j]').forEach(c=>{
+    const d=a.p[c.dataset.j];if(!d)return;const el=c.querySelector('.tot'),de=a.de[c.dataset.j];
+    const x=document.createElement('span');x.className='mais g';x.textContent='+'+d;c.append(x);setTimeout(()=>x.remove(),1500);
+    const passo=t=>{const q=Math.max(0,Math.min(1,(t-t0)/800));el.textContent=Math.round(de+d*q);if(q<1&&el.isConnected)requestAnimationFrame(passo)};requestAnimationFrame(passo);
+  });
+}
+$('fim').onclick=ev=>{
+  const a=ev.target.closest('[data-a]')?.dataset.a;if(!a||sorteando)return;
+  if(a==='nova'){nota(440,0,.1);nota(660,.1,.15);salvarJogo(novo(atual().jog));scrollTo(0,0)}
+  if(a==='quem')abrirQuem();
+  if(a==='cast'){
+    sorteando=true;const id=atual().id,L=conf.castigos,k=Math.floor(Math.random()*L.length);let n=0;const tot=calmo?1:18;
+    $('fim').querySelectorAll('button').forEach(b=>b.disabled=true);$('cast').hidden=false;$('cast').scrollIntoView({block:'center'});
+    const gira=()=>{
+      n++;if(n<tot){$('cast-t').textContent=L[(k+tot-n)%L.length];nota(500+n*15,0,.04,'square',.06);setTimeout(gira,50+n*n*.8);return}
+      sorteando=false;delete memo.fim;nota(880,0,.3);nota(1175,.12,.4);
+      const j=jogos.find(x=>x.id===id);if(j&&vencedor(j)){const c=clone(j);c.castigo=L[k];salvarJogo(c)}else pintar();
+      $('fim').querySelectorAll('.vira').forEach(x=>x.classList.remove('vira'));
+    };gira();
+  }
+};
+
+// ---------- Folha da rodada ----------
+const somaE=e=>e.split('+').reduce((a,x)=>a+(+x||0),0);
+const alvos=()=>folha.lista.filter(p=>p!==folha.b);
+const mao=p=>folha.m[p]??='';
+const pontos=p=>/\d/.test(mao(p))?Math.min(999,somaE(mao(p))):null;
+$('tec').innerHTML=['7','8','9','⌫','4','5','6','C','1','2','3','+','0','10','15'].map(k=>`<button data-k="${k}" class="g${k==='+'?' alto':k.length>1?' cor':''}"${k==='⌫'?' aria-label="Apagar"':k==='C'?' aria-label="Limpar"':k.length>1?` aria-label="Somar ${k}"`:''}>${k.length>1?'+'+k:k}</button>`).join('');
+const faltando=()=>alvos().filter(p=>pontos(p)==null);
+function pintarFolha(){
+  const A=alvos();if(!A.includes(folha.a))folha.a=faltando()[0]||A[0];
+  const a=folha.a,m=mao(a),f=faltando(),outros=f.filter(p=>p!==a);
+  $('s-b').hidden=folha.i==null;$('r-t').hidden=folha.i!=null;$('r-t').textContent=nome(folha.b)+' bateu!';
+  $('s-b').innerHTML=folha.lista.map(p=>`<option value="${esc(p)}"${p===folha.b?' selected':''}>${esc(nome(p))} bateu</option>`).join('');
+  $('alvos').hidden=A.length<2;
+  $('alvos').innerHTML=A.map(p=>{const v=pontos(p),[bg,k]=CORES[J(p).cor];return `<button data-p="${esc(p)}" aria-pressed="${p===a}" style="${p===a?`background:${bg};color:${k}`:''}">${esc(nome(p))}<b>${v==null?'?':v}</b></button>`}).join('');
+  $('para').textContent=A.length>1?`Quanto sobrou na mão de ${nome(a)}? (${A.indexOf(a)+1} de ${A.length})`:'Quanto sobrou na mão de '+nome(a)+'?';
+  $('visor').textContent=somaE(m);$('conta').textContent=m.includes('+')?m.split('+').join(' + '):'';
+  $('r-ok').textContent=outros.length?'Próxima: '+nome(outros[0]):'Salvar';$('r-ok').disabled=pontos(a)==null;$('r-del').hidden=folha.i==null;
+}
+const abrir=f=>{folha=f;pintarFolha();if(!$('d-rod').open){$('d-rod').showModal();$('d-rod').scrollTop=0}};
+const nova=b=>{const j=atual();abrir({b,i:null,id:j.id,lista:estado(j).vivos,m:{},a:null})};
+$('s-b').onchange=()=>{folha.b=$('s-b').value;pintarFolha()};
+$('alvos').onclick=ev=>{const p=ev.target.closest('[data-p]')?.dataset.p;if(p){folha.a=p;pintarFolha()}};
+const tecla=k=>{
+  let e=mao(folha.a);
+  if(k==='⌫')e=e.slice(0,-1);
+  else if(k==='C')e='';
+  else if(e.length>50)return;
+  else if(k.length>1)e=(e?e.replace(/\+$/,'')+'+':'')+k+'+';
+  else if(k==='+'){if(/\d$/.test(e))e+='+'}
+  else{const u=e.split('+').pop();if(u.length<3)e=(u==='0'?e.slice(0,-1):e)+k}
+  folha.m[folha.a]=e;nota(k==='⌫'||k==='C'?200:380+somaE(e)*4,0,.07);pintarFolha();
+};
+$('tec').onclick=ev=>{const k=ev.target.closest('button')?.dataset.k;if(k)tecla(k)};
+$('d-rod').addEventListener('keydown',ev=>{if(/^[0-9+]$/.test(ev.key))tecla(ev.key);else if(ev.key==='Backspace'){ev.preventDefault();tecla('⌫')}});
+$('mesa').onclick=ev=>{const p=ev.target.closest('[data-j]')?.dataset.j;if(p){nota(520,0,.08);nota(700,.07,.1);nova(p)}};
+$('r-canc').onclick=()=>$('d-rod').close();
+const mudou=()=>{if(folha.id===atual().id)return false;$('d-rod').close();avisar('A partida mudou em outro aparelho. Marque a rodada de novo.');return true};
+$('r-ok').onclick=()=>{
+  if(pontos(folha.a)==null)return;
+  const f=faltando();if(f.length){folha.a=f[0];nota(600,0,.08);pintarFolha();$('d-rod').scrollTop=0;return}
+  if(mudou())return;
+  const j=copia(),r={b:folha.b,p:{}};
+  alvos().forEach(p=>{r.p[p]=pontos(p)});
+  if(folha.i==null){const e=estado(j);j.rodadas.push(r);anima={p:r.p,de:e.t,saiu:estado(j).vivos.length<e.vivos.length}}else j.rodadas[folha.i]=r;
+  $('d-rod').close();salvarJogo(j);
+};
+$('r-del').onclick=()=>{if(mudou())return;const j=copia();j.rodadas.splice(folha.i,1);$('d-rod').close();salvarJogo(j)};
+$('d-rod').onclose=()=>{folha=null};
+$('rodadas').onclick=ev=>{
+  const b=ev.target.closest('[data-i]');if(!b||sorteando)return;
+  const i=+b.dataset.i,j=atual(),r=j.rodadas[i],m={};
+  for(const p in r.p)m[p]=String(r.p[p]);
+  abrir({b:r.b,i,id:j.id,lista:j.jog.filter(p=>p===r.b||p in r.p),m,a:null});
+};
+$('b-undo').onclick=()=>{if(sorteando)return;const j=copia();j.rodadas.pop();salvarJogo(j)};
+$('b-hist').onclick=()=>{aba=aba==='hist'?'placar':'hist';pintar();scrollTo(0,0)};
+const confirma=(b,f)=>{
+  if(b.dataset.c){delete b.dataset.c;f();return}
+  const t=b.textContent;b.dataset.c=1;b.textContent='Confirmar?';
+  setTimeout(()=>{if(b.isConnected&&b.dataset.c){delete b.dataset.c;b.textContent=t}},3000);
+};
+$('abas').onclick=ev=>{const v=ev.target.closest('[data-v]')?.dataset.v;if(v){verAlbum=v;pintar()}};
+$('album').onclick=ev=>{const b=ev.target.closest('[data-c]'),j=b&&jogos.find(x=>x.id===b.dataset.c);if(j){$('carta-g').innerHTML=cartaHtml(j,verAlbum);$('d-carta').showModal();nota(520,0,.08);nota(780,.08,.14)}};
+$('x-carta').onclick=()=>$('d-carta').close();
+let vendo=null;
+$('partidas').onclick=ev=>{
+  const d=ev.target.closest('[data-del]'),a=ev.target.closest('[data-abre]');
+  if(d)confirma(d,()=>apagarJogo(d.dataset.del));
+  const j=a&&jogos.find(x=>x.id===a.dataset.abre);if(!j)return;
+  vendo=j.id;const e=estado(j);
+  $('jg-t').textContent=e.g?nome(e.g)+' venceu':'Parou no meio';$('jg-q').textContent=quando(j)+(j.castigo?'. Castigo: '+j.castigo:'');
+  $('jg').innerHTML=tabela(j,false)+(e.g?`<div class="resto varios">${e.ordem.map(p=>`<div>${cartaHtml(j,p)}</div>`).join('')}</div>`:'');
+  $('jg-c').hidden=!!e.g;$('d-jogo').showModal();$('d-jogo').scrollTop=0;
+};
+$('jg-x').onclick=()=>$('d-jogo').close();
+$('jg-c').onclick=()=>{
+  const j=jogos.find(x=>x.id===vendo);$('d-jogo').close();if(!j||vencedor(j))return;
+  const v=jogos[0];if(v.id!==j.id&&!v.rodadas.length)apagarJogo(v.id);
+  const c=clone(j);c.inicio=Date.now();aba='placar';salvarJogo(c);scrollTo(0,0);
+};
+
+// ---------- Quem joga ----------
+const ativos=()=>conf.jogadores.filter(x=>!x.fora);
+function pintarQuem(){
+  $('q-lista').innerHTML=ativos().map(x=>{const on=quem.sel.includes(x.id),[c,k]=CORES[x.cor];return `<div class="ql"><button data-q="${esc(x.id)}" aria-pressed="${on}" style="${on?`background:${c};color:${k}`:''}"><span class="arte">${figura('vence',x)}</span>${esc(x.nome)}<small>${on?'na mesa':'fora'}</small></button><button data-ed="${esc(x.id)}">Personagem</button></div>`}).join('');
+  const n=quem.sel.length,j=atual(),meio=j.rodadas.length&&!vencedor(j);
+  $('q-n').textContent=`${n} ${n===1?'pessoa':'pessoas'} na mesa, de 2 a ${MAX}.${meio?' O jogo atual fica guardado no Histórico para continuar depois.':''}`;
+  $('q-ok').disabled=n<2||n>MAX;
+}
+const abrirQuem=s=>{const ids=ativos().map(x=>x.id);quem={sel:(s||atual().jog).filter(p=>ids.includes(p))};$('q-novo').value='';$('q-erro').textContent='';delete $('q-ok').dataset.c;$('q-ok').textContent='Começar';pintarQuem();$('d-quem').showModal()};
+$('b-quem').onclick=()=>{if(!sorteando)abrirQuem()};
+$('q-lista').onclick=ev=>{const d=ev.target.closest('[data-ed]');if(d){abrirEdita(J(d.dataset.ed));return}const p=ev.target.closest('[data-q]')?.dataset.q;if(!p)return;if(quem.sel.includes(p))quem.sel=quem.sel.filter(x=>x!==p);else if(quem.sel.length<MAX)quem.sel.push(p);else{$('q-erro').textContent='A mesa já tem '+MAX+' pessoas.';return}$('q-erro').textContent='';nota(600,0,.07);pintarQuem()};
+$('q-form').onsubmit=ev=>{
+  ev.preventDefault();const n=$('q-novo').value.trim();if(!n)return;
+  const v=conf.jogadores.find(x=>x.nome.toLowerCase()===n.toLowerCase());let id;
+  const entrou=!v;
+  if(v){v.fora=false;id=v.id}
+  else{
+    const us=ativos(),menos=(l,f)=>l.reduce((a,x)=>us.filter(u=>f(u)===x).length<us.filter(u=>f(u)===a).length?x:a);
+    id=novoId();conf.jogadores.push({...criar(id,n,menos(CORES.map((_,i)=>i),u=>u.cor),menos(JK,u=>u.jeito)),img:'p:'+menos(PRIMEIROS,u=>u.img.slice(2))});
+  }
+  $('q-novo').value='';$('q-erro').textContent='';
+  if(!quem.sel.includes(id)){if(quem.sel.length<MAX)quem.sel.push(id);else $('q-erro').textContent='Pessoa criada, mas a mesa já tem '+MAX+'.'}
+  salvarConf();nota(700,0,.1);pintarQuem();if(entrou)abrirEdita(J(id));
+};
+$('q-canc').onclick=()=>$('d-quem').close();
+$('d-quem').onclose=()=>{quem=null};
+$('q-ok').onclick=()=>{
+  const j=atual(),g=vencedor(j),ordem=ativos().map(x=>x.id).filter(p=>quem.sel.includes(p));
+  const vai=()=>{
+    $('d-quem').close();aba='placar';
+    if(!g&&jogos.length&&!j.rodadas.length){const c=copia();c.jog=ordem;c.rodadas=[];c.inicio=Date.now();c.limite=conf.limite;delete c.modo;salvarJogo(c)}else salvarJogo(novo(ordem));
+    nota(440,0,.1);nota(660,.1,.15);scrollTo(0,0);
+  };
+  vai();
+};
+
+// ---------- Ajustes ----------
+const pintarLista=()=>{$('k-jog').innerHTML=ativos().map(x=>{const[c,k]=CORES[x.cor];return `<button data-e="${esc(x.id)}" style="background:${c};color:${k}">${esc(x.nome)}</button>`}).join('')};
+const pintarSom=()=>{$('som1').setAttribute('aria-pressed',som);$('som0').setAttribute('aria-pressed',!som)};
+const CAMPOS={lim:c=>c.limite,cas:c=>c.castigos.join('\n')};
+const abrirConf=v=>{for(const k in CAMPOS)$(k).value=v?.[k]??CAMPOS[k](conf);pintarLista();pintarSom();$('d-conf').showModal();$('d-conf').scrollTop=0};
+$('b-conf').onclick=()=>{if(pronto&&!sorteando)abrirConf()};
+[0,1].forEach(x=>$('som'+x).onclick=()=>{som=!!x;try{localStorage.setItem('pontinhoSom',x)}catch{}nota(700,0,.12);pintarSom()});
+$('k-canc').onclick=()=>$('d-conf').close();
+$('k-ok').onclick=()=>{
+  const lim=(k,a,b,d)=>Math.min(b,Math.max(a,Math.round(num($(k).value,d))));
+  conf=normConf({...conf,limite:lim('lim',10,999,100),castigos:$('cas').value.split('\n').map(s=>s.trim().slice(0,90)).filter(Boolean).slice(0,40)});
+  rascunho.limite=conf.limite;$('d-conf').close();salvarConf();
+  const j=copia();if(jogos.length&&!vencedor(j)&&j.limite!==conf.limite){j.limite=conf.limite;salvarJogo(j)}
+};
+$('b-zerar').onclick=()=>confirma($('b-zerar'),()=>{if(!vencedor(atual())&&atual().rodadas.length){const j=copia();j.rodadas=[];salvarJogo(j)}$('d-conf').close()});
+// Editar pessoa
+let fonte=null;
+const TX=['v','p','m'];
+const pintarEdita=()=>{
+  $('e-img').innerHTML=`<button data-x="" aria-pressed="${!edita.img}"><span class="arte">${arte('vence',edita.jeito)}</span>Sem</button>`+PK.map(k=>`<button data-x="p:${k}" aria-pressed="${edita.img==='p:'+k}"><span class="arte">${desenhoP(k,false)}</span>${PERSO[k][0]}</button>`).join('')+conf.imgs.map((x,i)=>`<button data-x="${esc(x)}" aria-label="Personagem ${i+1}" aria-pressed="${edita.img===x}"><span class="arte">${raiado}<img src="${esc(x)}" alt=""></span></button>`).join('');
+  $('e-mais').hidden=!!db&&!assets;$('e-dica').textContent=db&&!assets?'Só quem edita a página pode colocar imagens novas.':'Escolha um pronto ou coloque uma imagem sua.';
+  $('e-tira').hidden=!edita.img||edita.img.startsWith('p:')||(!!db&&!assets);$('e-outro').hidden=!fonte;
+  $('e-cor').innerHTML=CORES.map(([c],i)=>`<button data-x="${i}" aria-label="Cor ${i+1}" aria-pressed="${edita.cor===i}" style="background:${c}"></button>`).join('');
+  $('e-jeito').innerHTML=JK.map(k=>`<button data-x="${k}" aria-pressed="${edita.jeito===k}"><span class="arte">${arte('vence',k)}</span>${JEITOS[k].n}</button>`).join('');
+};
+const lerEdita=()=>{edita.nome=$('e-n').value;TX.forEach(k=>edita[k]=$('e-'+k).value)};
+const abrirEdita=x=>{edita={...x};$('e-n').value=edita.nome;TX.forEach(k=>$('e-'+k).value=edita[k]);pintarEdita();$('e-del').hidden=ativos().length<=2||(!vencedor(atual())&&atual().jog.includes(x.id));$('d-jog').showModal();$('d-jog').scrollTop=0};
+$('k-jog').onclick=ev=>{const p=ev.target.closest('[data-e]')?.dataset.e;if(p)abrirEdita(J(p))};
+$('e-cor').onclick=ev=>{const x=ev.target.closest('[data-x]')?.dataset.x;if(x!=null){edita.cor=+x;pintarEdita()}};
+$('e-jeito').onclick=ev=>{const x=ev.target.closest('[data-x]')?.dataset.x;if(x){edita.jeito=x;TX.forEach(k=>$('e-'+k).value=JEITOS[x][k]);pintarEdita()}};
+$('e-img').onclick=ev=>{const b=ev.target.closest('[data-x]');if(b){edita.img=okImg(b.dataset.x);nota(600,0,.07);pintarEdita()}};
+$('e-tira').onclick=()=>confirma($('e-tira'),()=>{
+  const x=edita.img;edita.img='';conf.imgs=conf.imgs.filter(y=>y!==x);conf.jogadores.forEach(p=>{if(p.img===x)p.img=''});
+  if(assets&&x.startsWith('/_blob/'))assets.delete(x.slice(7)).catch(()=>{});salvarConf();pintarEdita();
+});
+// Recorte: arrastar e aproximar
+let rec={x:0,y:0,z:1,l:null},modo='mover',risco=null;
+const RW=640,RH=440,cv=$('r-cv'),cx=cv.getContext('2d');
+const escala=()=>Math.max(RW/fonte.naturalWidth,RH/fonte.naturalHeight)*rec.z;
+const caminho=(l,e)=>{cx.beginPath();l.forEach(([a,b],i)=>cx[i?'lineTo':'moveTo'](rec.x+a*e,rec.y+b*e));cx.closePath()};
+const desenha=()=>{
+  if(!fonte)return;const e=escala(),w=fonte.naturalWidth*e,h=fonte.naturalHeight*e;
+  if(!rec.l){rec.x=Math.max(Math.min(0,RW-w),Math.min(Math.max(0,RW-w),rec.x));rec.y=Math.max(Math.min(0,RH-h),Math.min(Math.max(0,RH-h),rec.y))}
+  cx.clearRect(0,0,RW,RH);cx.imageSmoothingQuality='high';cx.save();
+  if(rec.l){caminho(rec.l,e);cx.clip()}
+  cx.drawImage(fonte,rec.x,rec.y,w,h);cx.restore();
+  if(risco&&risco.length>1){cx.save();cx.beginPath();risco.forEach(([a,b],i)=>cx[i?'lineTo':'moveTo'](rec.x+a*e,rec.y+b*e));cx.lineJoin='round';cx.lineWidth=9;cx.strokeStyle='#fff';cx.stroke();cx.lineWidth=5;cx.strokeStyle='#f0694d';cx.stroke();cx.restore()}
+};
+const porModo=m=>{
+  modo=m;$('r-mover').setAttribute('aria-pressed',m==='mover');$('r-laco').setAttribute('aria-pressed',m==='laco');$('r-todo').hidden=!rec.l;
+  $('r-dica').textContent=m==='laco'?'Passe o dedo em volta do personagem. O que ficar fora some.':rec.l?'Fundo removido. Arraste e aproxime para ajustar.':'Arraste e aproxime. Para tirar o fundo, toque em Contornar.';
+};
+// guarda so o que esta dentro do contorno e enquadra
+const fechaLaco=()=>{
+  const l=risco;risco=null;const X=l.map(p=>p[0]),Y=l.map(p=>p[1]),a=Math.min(...X),b=Math.min(...Y),w=Math.max(...X)-a,h=Math.max(...Y)-b,e0=escala();
+  if(l.length<8||w*e0<40||h*e0<40){$('r-erro').textContent='Contorno pequeno demais. Tente dar a volta inteira.';desenha();return}
+  $('r-erro').textContent='';rec.l=l;rec.z=1;const base=escala(),e=Math.min(RW/w,RH/h)*.94;
+  rec.z=e/base;rec.x=RW/2-(a+w/2)*e;rec.y=RH/2-(b+h/2)*e;$('r-zoom').value=rec.z;porModo('mover');desenha();
+};
+const zoom=(z,px=RW/2,py=RH/2)=>{const a=escala();rec.z=Math.min(12,Math.max(.2,z));const k=escala()/a;rec.x=px-(px-rec.x)*k;rec.y=py-(py-rec.y)*k;$('r-zoom').value=rec.z;desenha()};
+const abrirRec=()=>{rec={x:0,y:0,z:1,l:null};risco=null;if(fonte.png)rec.z=Math.min(RW/fonte.naturalWidth,RH/fonte.naturalHeight)/escala();const e=escala();porModo('mover');rec.x=(RW-fonte.naturalWidth*e)/2;rec.y=(RH-fonte.naturalHeight*e)/2;$('r-zoom').value=rec.z;$('r-erro').textContent='';desenha();if(!$('d-rec').open)$('d-rec').showModal()};
+$('e-file').onchange=()=>{
+  const f=$('e-file').files[0];$('e-file').value='';if(!f)return;
+  const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{fonte=im;fonte.png=/png|webp/.test(f.type);abrirRec();pintarEdita()};im.onerror=()=>{URL.revokeObjectURL(u);$('e-dica').textContent='Não consegui abrir essa imagem. Tente JPG ou PNG.'};im.src=u;
+};
+$('e-outro').onclick=abrirRec;$('r-zoom').oninput=()=>zoom(+$('r-zoom').value);
+const naImg=([a,b])=>{const e=escala();return[(a-rec.x)/e,(b-rec.y)/e]};
+const dedos=new Map();let dist=0;
+const pos=ev=>{const b=cv.getBoundingClientRect();return[(ev.clientX-b.left)*RW/b.width,(ev.clientY-b.top)*RH/b.height]};
+cv.onpointerdown=ev=>{cv.setPointerCapture(ev.pointerId);dedos.set(ev.pointerId,pos(ev));dist=0;risco=modo==='laco'&&dedos.size===1?[naImg(pos(ev))]:null};
+cv.onpointermove=ev=>{
+  const a=dedos.get(ev.pointerId);if(!a)return;const b=pos(ev);dedos.set(ev.pointerId,b);
+  if(dedos.size===2){const[p,q]=[...dedos.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(dist)zoom(rec.z*d/dist,(p[0]+q[0])/2,(p[1]+q[1])/2);dist=d;return}
+  if(modo==='laco'){if(risco){risco.push(naImg(b));desenha()}return}
+  rec.x+=b[0]-a[0];rec.y+=b[1]-a[1];desenha();
+};
+cv.onpointerup=cv.onpointercancel=ev=>{dedos.delete(ev.pointerId);dist=0;if(risco){if(ev.type==='pointerup')fechaLaco();else{risco=null;desenha()}}};
+$('r-mover').onclick=()=>porModo('mover');$('r-laco').onclick=()=>{if(rec.l)abrirRec();if(rec.z===1){zoom(Math.min(RW/fonte.naturalWidth,RH/fonte.naturalHeight)/escala())}porModo('laco')};$('r-todo').onclick=abrirRec;
+cv.onwheel=ev=>{ev.preventDefault();const[x,y]=pos(ev);zoom(rec.z*(ev.deltaY<0?1.12:.9),x,y)};
+$('r-volta').onclick=()=>$('d-rec').close();
+$('r-usar').onclick=async()=>{
+  $('r-usar').disabled=true;$('r-erro').textContent='Guardando…';
+  try{
+    let src;const px=cx.getImageData(0,0,RW,RH).data;let furo=false;for(let i=3;i<px.length;i+=64)if(px[i]<250){furo=true;break}
+    const tipo=furo?'image/png':'image/jpeg';
+    if(assets){const b=await new Promise((r,x)=>cv.toBlob(q=>q?r(q):x(new Error('Não consegui recortar.')),tipo,.88));src='/_blob/'+(await assets.upload(b)).id}
+    else if(db)throw new Error('Só quem edita a página pode colocar imagens novas.');
+    else{const m=document.createElement('canvas');m.width=480;m.height=330;m.getContext('2d').drawImage(cv,0,0,480,330);src=m.toDataURL(tipo,.82)}
+    if(!okImg(src))throw new Error('Não consegui guardar essa imagem.');
+    conf.imgs.push(src);if(edita)edita.img=src;salvarConf();$('d-rec').close();if(edita)pintarEdita();nota(780,0,.12);
+  }catch(e){$('r-erro').textContent=e?.message||'Não consegui guardar essa imagem.'}
+  $('r-usar').disabled=false;
+};
+$('e-canc').onclick=()=>$('d-jog').close();
+$('d-jog').onclose=()=>{edita=null};
+const gravaEdita=()=>{conf.jogadores=conf.jogadores.map((x,i)=>x.id===edita.id?normJog({...edita,nome:edita.nome.trim()||x.nome},i):x);$('d-jog').close();salvarConf();if(quem){quem.sel=quem.sel.filter(p=>ativos().some(x=>x.id===p));pintarQuem()}};
+$('e-ok').onclick=()=>{lerEdita();gravaEdita()};
+$('e-del').onclick=()=>confirma($('e-del'),()=>{lerEdita();edita.fora=true;gravaEdita()});
+
+// ---------- Inicio ----------
+const hot=window.claude?.hot;let volta=hot?.data??null;
+hot?.snapshot?.(()=>{if(edita)lerEdita();return{v:6,aba,verAlbum,folha,quem:quem&&{...quem,t:$('q-novo').value},edita,conf:$('d-conf').open?Object.fromEntries(Object.keys(CAMPOS).map(k=>[k,$(k).value])):null}});
+const liberar=()=>{
+  if(pronto)return;pronto=true;avisar('');const V=volta?.v===6?volta:null;volta=null;
+  if(V?.aba)aba=V.aba;if(V?.verAlbum)verAlbum=V.verAlbum;pintar();
+  if(V?.folha&&V.folha.id===atual().id)abrir(V.folha);
+  if(V?.quem){abrirQuem(V.quem.sel);$('q-novo').value=V.quem.t}
+  if(V?.conf)abrirConf(V.conf);if(V?.edita)abrirEdita(V.edita);
+};
+(async()=>{
+  try{db=window.claude?.use?await window.claude.use('db'):null}catch{db=null}
+  if(db)window.claude.use('assets').then(a=>{assets=a;if(edita)pintarEdita()}).catch(()=>{});
+  if(!db){const s=local.ler();if(s?.conf)conf=normConf(s.conf);if(Array.isArray(s?.jogos))jogos=ordenar(s.jogos);rascunho=novo(ativos().slice(0,2).map(x=>x.id));liberar();return}
+  const lento=setTimeout(()=>{if(!pronto)avisar('O placar está demorando para abrir. Confira a internet.')},10000);
+  let a=false,b=false;
+  const foi=()=>{if(a&&b){clearTimeout(lento);if(!pronto)rascunho=novo(ativos().slice(0,2).map(x=>x.id));liberar();pintar()}};
+  const falha=()=>{clearTimeout(lento);avisar('Não consegui abrir o placar salvo. Feche e abra de novo.')};
+  const vazio=s=>s.metadata?.fromCache;
+  db.collection('partidas').onSnapshot(s=>{if(pend||(!s.docs.length&&vazio(s)))return;receber(s);a=true;foi()},falha);
+  db.doc('config/app').onSnapshot(s=>{if(pend||(!s.exists&&vazio(s)))return;recebeConf(s);b=true;foi()},falha);
+})();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
