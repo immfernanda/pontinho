@@ -11,7 +11,7 @@ Placar em PWA para o jogo de cartas pontinho, de 2 a 10 pessoas. Uso caseiro, em
 
 O site sai do GitHub Pages, branch `main`, pasta raiz: https://immfernanda.github.io/pontinho/
 Os caminhos precisam ser relativos, porque o site fica em `/pontinho/`.
-* `online/`: jogo de cartas em endereço próprio, `/pontinho/online/`. Por enquanto contra o robô. `regras.mjs` tem baralho, coringa e jogos; `partida.mjs`, a rodada (o servidor vai usar o mesmo arquivo); `robo.mjs`, o robô; `index.html`, a mesa. Partida em andamento fica no `localStorage`, chave `pontinho_mesa`. O plano está em `online/PLANO.md`.
+* `online/`: jogo de cartas em endereço próprio, `/pontinho/online/`. Por enquanto contra o robô. `regras.mjs` tem baralho, coringa e jogos; `partida.mjs`, a rodada (o servidor vai usar o mesmo arquivo); `robo.mjs`, o robô; `index.html`, a mesa. `NIVEIS`, no `robo.mjs`, é a chance de o robô se distrair; `node online/niveis.mjs` mede quem bate mais. `FRASES` são as reações. Partida em andamento fica no `localStorage`, chave `pontinho_mesa`. O plano está em `online/PLANO.md`.
 
 ## Testar
 
