@@ -25,7 +25,9 @@ export const distribuir=(pessoas,R=REGRAS,rnd)=>{
 };
 
 // Um jogo (trinca ou sequencia), em ordem de mostrar, ou null.
-// Trinca e o "jogo louco": tres naipes diferentes. O coringa nunca fica na ponta da sequencia.
+// Trinca e o "jogo louco": tres naipes diferentes. O coringa nunca fica na ponta da sequencia,
+// a nao ser para bater: ai as regras passam por paraBater().
+export const paraBater=R=>({...R,coringaNaPonta:true});
 export const jogo=(cs,vira,R=REGRAS)=>{
   if(cs.length<3)return null;
   if(cs.length>3&&new Set(cs.map(s)).size>2)return null;
@@ -40,6 +42,7 @@ export const jogo=(cs,vira,R=REGRAS)=>{
       if(cor===null){if(p.at(-1)-p[0]===q.length-1)return o;continue}
       const f=p.findIndex((x,i)=>i&&x-p[i-1]>1);
       if(f>0)return[...o.slice(0,f),cor,...o.slice(f)];
+      if(R.coringaNaPonta)return p.at(-1)<14?[...o,cor]:[cor,...o];
     }
   }
   return null;
@@ -67,10 +70,10 @@ export const montar=(mao,vira,R=REGRAS)=>{
 };
 
 // Encostar cartas em um jogo da mesa: devolve o jogo novo, em ordem, ou null.
-// No jogo louco e queimar: vai qualquer carta de mesmo valor, de qualquer naipe.
+// No jogo louco e queimar: so entra carta de mesmo valor e de um dos tres naipes que ja estao nele.
 export const encosta=(mesa,cs,vira,R=REGRAS)=>{
   if(!cs.length)return null;
-  if(louco(mesa))return cs.every(c=>n(c)===n(mesa[0]))?[...mesa,...cs]:null;
+  if(louco(mesa))return cs.every(c=>n(c)===n(mesa[0])&&mesa.some(x=>s(x)===s(c)))?[...mesa,...cs]:null;
   return jogo([...mesa,...cs],vira,R);
 };
 
@@ -84,7 +87,8 @@ export const troca=(mesa,c,vira,R=REGRAS)=>{
 
 // Da para bater? Procura como descer e encostar tudo, sobrando no maximo a carta do descarte (c).
 // deve: carta pega do lixo ou do vira, que nao pode ser a do descarte.
-export const plano=(mao,mesa,vira,R=REGRAS,deve=null)=>{
+export const plano=(mao,mesa,vira,R0=REGRAS,deve=null)=>{
+  const R=paraBater(R0);
   const N=mao.length,T=1<<N,tira=b=>mao.filter((_,i)=>b>>i&1);
   // o que cabe nos jogos da mesa
   let ja=new Map([[0,[]]]);

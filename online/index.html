@@ -134,12 +134,12 @@ dialog{border:2px solid var(--ink);border-radius:24px;padding:20px;width:min(440
 <li>Nove cartas, dois baralhos, sem os coringas impressos.</li>
 <li>Uma pessoa embaralha e dá as cartas, a outra corta. A cada rodada trocam. Quem corta leva a carta de baixo do monte de cima e abre a rodada. O resto sai do monte de baixo.</li>
 <li>Coringa: o número seguinte ao vira, na cor oposta. Virou 5 vermelho, coringa é o 6 preto. Um por jogo.</li>
-<li>Sequência: três ou mais do mesmo naipe. O coringa fica sempre no meio, nunca na ponta.</li>
+<li>Sequência: três ou mais do mesmo naipe. O coringa fica no meio. Na ponta, só para bater.</li>
 <li>Jogo louco: três cartas iguais de naipes diferentes. Com coringa, só para bater.</li>
 <li>Compre do monte. Do lixo, só se descer com aquela carta na hora.</li>
 <li>Quem abre a rodada pode usar o vira, também para descer na hora.</li>
 <li>Desça quando quiser, ou segure. Dá para encostar cartas em qualquer sequência da mesa.</li>
-<li>Tem um 2, 2, 2 na mesa e veio outro 2? Pode queimar: coloque em cima.</li>
+<li>Queimar: com um jogo louco na mesa, carta igual de um dos três naipes dele vai em cima. Do naipe que falta não queima, só descarta.</li>
 <li>Tem a carta que o coringa está substituindo? Coloque no lugar e leve o coringa para a mão.</li>
 <li>Bate quem fica sem carta. Os outros somam a mão inteira.</li>
 <li>Número vale o número, figura 10, ás e coringa 15.</li>
@@ -147,7 +147,7 @@ dialog{border:2px solid var(--ink);border-radius:24px;padding:20px;width:min(440
 <li>Chegou a 100, está fora.</li>
 </ul><button onclick="this.closest('dialog').close()">Entendi</button></dialog>
 <script type="module">
-import{REGRAS,n,s,ehCoringa,montar,vermelha,jogo,encosta,troca,plano,uso,loucoComCoringa,valor}from'./regras.mjs';
+import{REGRAS,n,s,ehCoringa,montar,vermelha,jogo,encosta,troca,plano,uso,loucoComCoringa,paraBater,valor}from'./regras.mjs';
 import{nova,jogar,visao}from'./partida.mjs';
 import{robo,NIVEIS}from'./robo.mjs';
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -200,7 +200,7 @@ const cara=(id,q)=>`<button class="cara" data-a="${id==='eu'?'reagir':'nivel'}" 
 const ANEL='<i class="tapete" aria-hidden="true"></i>';
 const juntos=cs=>cs.map(c=>carta(c,E.vira)).join('');
 const baixos=(V,meus,cs)=>{const l=V.jogos.map((g,j)=>[g,j]).filter(([g])=>(g.id==='eu')===meus);
-  return `<section class="baixos" aria-label="${meus?'Seus jogos na mesa':'Jogos do outro lado'}">${l.map(([g,j])=>`<button data-m="${j}" class="${cs.length&&(encosta(g.cs,cs,V.vira)||cs.length===1&&troca(g.cs,cs[0],V.vira))?'cabe':''}" aria-label="Jogo na mesa: ${g.cs.map(dizer).join(', ')}">${juntos(g.cs)}</button>`).join('')}</section>`};
+  return `<section class="baixos" aria-label="${meus?'Seus jogos na mesa':'Jogos do outro lado'}">${l.map(([g,j])=>`<button data-m="${j}" class="${cs.length&&(encosta(g.cs,cs,V.vira,V.mao.length-cs.length<2?paraBater(REGRAS):REGRAS)||cs.length===1&&troca(g.cs,cs[0],V.vira))?'cabe':''}" aria-label="Jogo na mesa: ${g.cs.map(dizer).join(', ')}">${juntos(g.cs)}</button>`).join('')}</section>`};
 
 // jogos da mao que ja podem descer
 const prontos=(V,M)=>M.jogos.filter(g=>!loucoComCoringa(g)||V.mao.length-g.length<2);
@@ -211,7 +211,7 @@ function pintar(){
   const outra=V.mesa.find(x=>x!=='eu'),minha=V.vez==='eu',compra=minha&&V.fase==='compra',desc=minha&&V.fase==='descarta',mesa=V.jogos.map(g=>g.cs),S=[...sel];
   const M=montar(V.mao,V.vira),gj=new Map();M.jogos.forEach((g,i)=>g.forEach(c=>gj.set(c,i)));
   const resto=[...M.resto].sort(ordem==='naipe'?(a,b)=>s(a)-s(b)||n(a)-n(b):(a,b)=>n(a)-n(b)||s(a)-s(b)),mao=[...M.jogos.flat(),...resto];
-  const bate=desc&&plano(V.mao,mesa,V.vira,undefined,V.deve),g=S.length>2&&jogo(S,V.vira),desceS=desc&&g&&(!loucoComCoringa(g)||V.mao.length-S.length<2),cabe=desc&&S.length&&mesa.some(x=>encosta(x,S,V.vira)),pegaCor=desc&&S.length===1&&mesa.some(x=>troca(x,S[0],V.vira));
+  const bate=desc&&plano(V.mao,mesa,V.vira,undefined,V.deve),fecha=V.mao.length-S.length<2?paraBater(REGRAS):REGRAS,g=S.length>2&&jogo(S,V.vira,fecha),desceS=desc&&g&&(!loucoComCoringa(g)||V.mao.length-S.length<2),cabe=desc&&S.length&&mesa.some(x=>encosta(x,S,V.vira,fecha)),pegaCor=desc&&S.length===1&&mesa.some(x=>troca(x,S[0],V.vira));
   const doLixo=compra&&V.lixo!==null&&uso(V.mao,V.lixo,mesa,V.vira),doVira=compra&&V.viraLivre&&uso(V.mao,V.vira,mesa,V.vira),pr=prontos(V,M);
   // cartas soltas que ja cabem em algum jogo da mesa
   const cola=new Set(desc?V.mao.filter(c=>mesa.some(g=>troca(g,c,V.vira)||!ehCoringa(c,V.vira)&&encosta(g,[c],V.vira))):[]);

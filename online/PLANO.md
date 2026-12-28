@@ -9,13 +9,14 @@ Vêm de quem joga; a base é a [Copag](https://www.copagloja.com.br/regras-jogos
 * Dois baralhos, sem os curingas impressos. Nove cartas para cada pessoa.
 * Uma pessoa embaralha, a outra corta onde quiser. Quem corta leva a carta de baixo do monte de cima; o resto é dado a partir do topo do monte de baixo, alternando. O monte de cima vai para o fundo. A cada rodada trocam. Quem corta abre a rodada (a confirmar).
 * Coringa: a carta seguinte ao vira, nos dois naipes da cor oposta. Vira 5 vermelho, coringa 6 preto. São quatro. Um por jogo.
-* Sequência: três ou mais do mesmo naipe. O coringa fica no meio, nunca na ponta.
+* Sequência: três ou mais do mesmo naipe. O coringa fica no meio. Na ponta, só para bater.
 * Jogo louco: três cartas de mesmo valor e naipes diferentes. Com coringa, só desce para bater.
 * Na vez: compra do monte. Do lixo, só se descer com aquela carta na hora, em jogo novo ou encostando.
 * Quem abre a rodada pode usar o vira no lugar da compra, também para descer na hora.
 * Desce quando quiser, ou segura. Dá para encostar cartas em sequência de qualquer pessoa.
-* Queimar: carta de mesmo valor, de qualquer naipe, vai em cima do jogo louco da mesa.
+* Queimar: carta de mesmo valor e de um dos três naipes do jogo louco vai em cima dele. A do naipe que falta não entra, só se descarta.
 * Quem tem a carta que o coringa substitui numa sequência coloca no lugar e leva o coringa.
+* Furar a vez: quem consegue bater com a carta que outra pessoa acabou de largar pega e bate, mesmo sem ser a vez. O motor aceita (`fura`); com duas pessoas a vez já é da outra, então a tela só precisa disso com três ou mais.
 * Bate quem fica sem carta, com ou sem descarte. Quem perde soma a mão inteira.
 * Pontos: número vale o número, figura 10, ás e coringa 15. Largar o coringa no lixo sem bater custa 30 na hora.
 

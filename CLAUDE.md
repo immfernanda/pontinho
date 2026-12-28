@@ -23,7 +23,7 @@ Regras do online: `node --test online/regras.test.mjs online/partida.test.mjs`. 
 
 * Quem bate fica com 0 na rodada. Os outros somam o que sobrou na mão.
 * No jogo de cartas: nove cartas, dois baralhos, sem os coringas impressos. O coringa é o número seguinte ao vira, na cor oposta (vira 5 vermelho, coringa 6 preto).
-* As regras completas da casa estão em `online/PLANO.md`. Coringa nunca na ponta; jogo louco com coringa só para bater; quem perde soma a mão inteira.
+* As regras completas da casa estão em `online/PLANO.md`. Coringa na ponta só para bater; jogo louco com coringa só para bater; quem perde soma a mão inteira.
 * Quem chega ao limite (100, ajustável) está fora. Vence quem sobrar.
 
 ## Dados

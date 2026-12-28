@@ -1,6 +1,6 @@
 // Partida de pontinho, sem tela e sem rede. O servidor vai usar este mesmo arquivo.
 // Quem joga so recebe visao(): a propria mao e a quantidade de cartas dos outros.
-import{REGRAS,embaralhar,jogo,loucoComCoringa,encosta,troca,plano,uso,soma,ehCoringa}from'./regras.mjs';
+import{REGRAS,embaralhar,jogo,loucoComCoringa,paraBater,encosta,troca,plano,uso,soma,ehCoringa}from'./regras.mjs';
 
 // comeca: posicao de quem corta e abre a primeira rodada
 export const nova=(pessoas,R=REGRAS,rnd,comeca=0)=>dar({regras:R,pessoas:pessoas.map(p=>({...p})),pontos:Object.fromEntries(pessoas.map(p=>[p.id,0])),rodadas:[],comeca},rnd);
@@ -28,11 +28,17 @@ const encerra=(e,b)=>{
 };
 const pega=(e,id,cs)=>{const m=e.maos[id];if(!Array.isArray(cs)||!cs.length||new Set(cs).size!==cs.length||cs.some(c=>!m.includes(c)))erro('Essa carta não está na sua mão.');return m.filter(c=>!cs.includes(c))};
 
-// jogadas: {t:'embaralha'} {t:'corta',em} {t:'monte'} {t:'lixo'} {t:'vira'} {t:'desce',cs} {t:'poe',j,cs} {t:'troca',j,cs:[c]} {t:'descarta',c} {t:'bate'} {t:'segue'}
+// jogadas: {t:'embaralha'} {t:'corta',em} {t:'monte'} {t:'lixo'} {t:'vira'} {t:'desce',cs} {t:'poe',j,cs} {t:'troca',j,cs:[c]} {t:'descarta',c} {t:'bate'} {t:'fura'} {t:'segue'}
 export const jogar=(e,id,j,rnd)=>{
   if(j.t==='segue'){if(e.fase!=='fim')erro('A rodada não acabou.');e.comeca++;return dar(e,rnd)}
   if(e.fase==='fim'||e.fase==='acabou')erro('A rodada acabou.');
   if(j.t==='embaralha'){if(e.fase!=='corte'||id!==e.embaralha)erro('Não é você quem embaralha.');e.baralho=embaralhar(rnd);return e}
+  // furar a vez: quem consegue bater com a carta que outra pessoa acabou de largar pega e bate
+  if(j.t==='fura'){
+    if(e.fase!=='compra'||e.ult?.t!=='descarta'||e.ult.id===id||!e.maos[id])erro('Agora não dá para furar a vez.');
+    const c=e.lixo.at(-1);if(!plano([...e.maos[id],c],e.jogos.map(g=>g.cs),e.vira,e.regras,c))erro('Só fura a vez quem consegue bater.');
+    e.maos[id].push(e.lixo.pop());e.deve=c;e.vez=id;e.fase='descarta';e.turno++;return jogar(e,id,{t:'bate'});
+  }
   if(id!==e.vez)erro('Não é a sua vez.');
   if(e.fase==='corte'){
     if(j.t!=='corta')erro('Primeiro corte o baralho.');
@@ -59,13 +65,13 @@ export const jogar=(e,id,j,rnd)=>{
   if(e.fase!=='descarta')erro('Compre uma carta primeiro.');
   if(e.deve!==null&&j.t!=='bate'&&!(j.cs||[]).includes(e.deve))erro('Primeiro desça a carta que você pegou.');
   if(j.t==='desce'){
-    const r=pega(e,id,j.cs),g=jogo(j.cs,V,R);
+    const r=pega(e,id,j.cs),g=jogo(j.cs,V,r.length<2?paraBater(R):R);
     if(!g)erro('Isso não é um jogo. O coringa não pode ficar na ponta.');
     if(loucoComCoringa(g)&&r.length>1)erro('Jogo louco com coringa, só para bater.');
     e.maos[id]=r;e.deve=null;e.jogos.push({id,cs:g});e.ult={id,t:'desce',cs:g};return r.length?e:encerra(e,id);
   }
   if(j.t==='poe'){
-    const g=e.jogos[j.j]||erro('Esse jogo não está na mesa.'),r=pega(e,id,j.cs),k=encosta(g.cs,j.cs,V,R);
+    const g=e.jogos[j.j]||erro('Esse jogo não está na mesa.'),r=pega(e,id,j.cs),k=encosta(g.cs,j.cs,V,r.length<2?paraBater(R):R);
     if(!k)erro('Não encaixa nesse jogo.');
     g.cs=k;e.maos[id]=r;e.deve=null;e.ult={id,t:'poe',cs:[...j.cs]};return r.length?e:encerra(e,id);
   }
@@ -76,7 +82,7 @@ export const jogar=(e,id,j,rnd)=>{
   }
   if(j.t==='bate'){
     const p=plano(m,mesa,V,R,e.deve)||erro('Ainda não dá para bater.');
-    p.poe.forEach(({j,cs})=>{e.jogos[j].cs=encosta(e.jogos[j].cs,cs,V,R)});p.desce.forEach(cs=>e.jogos.push({id,cs}));
+    p.poe.forEach(({j,cs})=>{e.jogos[j].cs=encosta(e.jogos[j].cs,cs,V,paraBater(R))});p.desce.forEach(cs=>e.jogos.push({id,cs}));
     if(p.c!==null)e.lixo.push(p.c);e.maos[id]=[];e.deve=null;e.ult={id,t:'bate',c:p.c};return encerra(e,id);
   }
   if(j.t!=='descarta')erro('Jogada desconhecida.');
