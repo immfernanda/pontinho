@@ -46,7 +46,7 @@ export const jogo=(cs,vira,R=REGRAS)=>{
 };
 
 // Jogo louco: a trinca. Com coringa no lugar de uma carta, so desce para bater.
-export const louco=g=>g.length===3&&n(g[0])===n(g[1]);
+export const louco=g=>n(g[0])===n(g[1]);
 export const loucoComCoringa=g=>louco(g)&&n(g[2])!==n(g[0]);
 export const soma=(mao,vira,R=REGRAS)=>mao.reduce((a,c)=>a+valor(c,vira,R),0);
 
@@ -67,7 +67,20 @@ export const montar=(mao,vira,R=REGRAS)=>{
 };
 
 // Encostar cartas em um jogo da mesa: devolve o jogo novo, em ordem, ou null.
-export const encosta=(mesa,cs,vira,R=REGRAS)=>{const g=cs.length?jogo([...mesa,...cs],vira,R):null;return g&&g.length>3?g:null};
+// No jogo louco e queimar: vai qualquer carta de mesmo valor, de qualquer naipe.
+export const encosta=(mesa,cs,vira,R=REGRAS)=>{
+  if(!cs.length)return null;
+  if(louco(mesa))return cs.every(c=>n(c)===n(mesa[0]))?[...mesa,...cs]:null;
+  return jogo([...mesa,...cs],vira,R);
+};
+
+// Trocar pelo coringa da mesa: c e a carta que ele esta substituindo na sequencia. Devolve {g, coringa} ou null.
+export const troca=(mesa,c,vira,R=REGRAS)=>{
+  if(louco(mesa)||ehCoringa(c,vira,R))return null;const so={...R,maxCoringaPorJogo:0};
+  if(jogo(mesa,vira,so))return null; // coringa no proprio lugar e carta normal
+  for(const x of mesa)if(ehCoringa(x,vira,R)){const g=jogo([...mesa.filter(y=>y!==x),c],vira,so);if(g)return{g,coringa:x}}
+  return null;
+};
 
 // Da para bater? Procura como descer e encostar tudo, sobrando no maximo a carta do descarte (c).
 // deve: carta pega do lixo ou do vira, que nao pode ser a do descarte.
@@ -76,9 +89,8 @@ export const plano=(mao,mesa,vira,R=REGRAS,deve=null)=>{
   // o que cabe nos jogos da mesa
   let ja=new Map([[0,[]]]);
   mesa.forEach((g,j)=>{
-    if(louco(g))return;
     const ops=[];
-    const cabe=mao.map((c,i)=>i).filter(i=>ehCoringa(mao[i],vira,R)||g.some(x=>s(x)===s(mao[i])));
+    const cabe=mao.map((c,i)=>i).filter(i=>louco(g)?n(mao[i])===n(g[0]):ehCoringa(mao[i],vira,R)||g.some(x=>s(x)===s(mao[i])));
     for(let k=1;k<1<<cabe.length;k++){let b=0;cabe.forEach((i,z)=>{if(k>>z&1)b|=1<<i});if(encosta(g,tira(b),vira,R))ops.push(b)}
     const nv=new Map(ja);for(const[b,l]of ja)for(const o of ops)if(!(b&o)&&!nv.has(b|o))nv.set(b|o,[...l,{j,cs:tira(o)}]);
     ja=nv;
@@ -95,7 +107,7 @@ export const plano=(mao,mesa,vira,R=REGRAS,deve=null)=>{
   return null;
 };
 
-// Como usar agora a carta c, do lixo ou do vira: {t:'desce',cs}, {t:'poe',j,cs}, {t:'bate'} ou null.
+// Como usar agora a carta c, do lixo ou do vira: {t:'desce',cs}, {t:'poe',j,cs}, {t:'troca',j,cs}, {t:'bate'} ou null.
 export const uso=(mao,c,mesa,vira,R=REGRAS)=>{
   const m=mao.filter(x=>x!==c);let r=null;
   if(plano([...m,c],mesa,vira,R,c))return{t:'bate'};
@@ -103,7 +115,8 @@ export const uso=(mao,c,mesa,vira,R=REGRAS)=>{
   for(let b=0;b<1<<m.length;b++){
     const cs=[c,...m.filter((_,i)=>b>>i&1)];if(cs.length>7||cs.length>m.length)continue;
     const g=jogo(cs,vira,R);if(g&&!loucoComCoringa(g))bom({t:'desce',cs:g},cs);
-    if(cs.length<5)mesa.forEach((g,j)=>{if(!louco(g)&&encosta(g,cs,vira,R))bom({t:'poe',j,cs},cs)});
+    if(cs.length<5)mesa.forEach((g,j)=>{if(encosta(g,cs,vira,R))bom({t:'poe',j,cs},cs)});
   }
+  if(!r)mesa.forEach((g,j)=>{if(troca(g,c,vira,R))r={j:{t:'troca',j,cs:[c]}}});
   return r&&r.j;
 };

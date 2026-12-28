@@ -1,6 +1,6 @@
 // Partida de pontinho, sem tela e sem rede. O servidor vai usar este mesmo arquivo.
 // Quem joga so recebe visao(): a propria mao e a quantidade de cartas dos outros.
-import{REGRAS,embaralhar,jogo,loucoComCoringa,encosta,plano,uso,soma,ehCoringa}from'./regras.mjs';
+import{REGRAS,embaralhar,jogo,loucoComCoringa,encosta,troca,plano,uso,soma,ehCoringa}from'./regras.mjs';
 
 export const nova=(pessoas,R=REGRAS,rnd)=>dar({regras:R,pessoas:pessoas.map(p=>({...p})),pontos:Object.fromEntries(pessoas.map(p=>[p.id,0])),rodadas:[],comeca:0},rnd);
 const vivos=e=>e.pessoas.filter(p=>e.pontos[p.id]<e.regras.limite).map(p=>p.id);
@@ -27,7 +27,7 @@ const encerra=(e,b)=>{
 };
 const pega=(e,id,cs)=>{const m=e.maos[id];if(!Array.isArray(cs)||!cs.length||new Set(cs).size!==cs.length||cs.some(c=>!m.includes(c)))erro('Essa carta não está na sua mão.');return m.filter(c=>!cs.includes(c))};
 
-// jogadas: {t:'corta',em} {t:'monte'} {t:'lixo'} {t:'vira'} {t:'desce',cs} {t:'poe',j,cs} {t:'descarta',c} {t:'bate'} {t:'segue'}
+// jogadas: {t:'corta',em} {t:'monte'} {t:'lixo'} {t:'vira'} {t:'desce',cs} {t:'poe',j,cs} {t:'troca',j,cs:[c]} {t:'descarta',c} {t:'bate'} {t:'segue'}
 export const jogar=(e,id,j,rnd)=>{
   if(j.t==='segue'){if(e.fase!=='fim')erro('A rodada não acabou.');e.comeca++;return dar(e,rnd)}
   if(e.fase==='fim'||e.fase==='acabou')erro('A rodada acabou.');
@@ -66,6 +66,11 @@ export const jogar=(e,id,j,rnd)=>{
     const g=e.jogos[j.j]||erro('Esse jogo não está na mesa.'),r=pega(e,id,j.cs),k=encosta(g.cs,j.cs,V,R);
     if(!k)erro('Não encaixa nesse jogo.');
     g.cs=k;e.maos[id]=r;e.deve=null;e.ult={id,t:'poe',cs:[...j.cs]};return r.length?e:encerra(e,id);
+  }
+  if(j.t==='troca'){
+    const g=e.jogos[j.j]||erro('Esse jogo não está na mesa.'),r=pega(e,id,j.cs),k=j.cs.length===1&&troca(g.cs,j.cs[0],V,R);
+    if(!k)erro('Essa não é a carta do coringa.');
+    g.cs=k.g;e.maos[id]=[...r,k.coringa];e.deve=null;e.ult={id,t:'troca',cs:[...j.cs],c:k.coringa};return e;
   }
   if(j.t==='bate'){
     const p=plano(m,mesa,V,R,e.deve)||erro('Ainda não dá para bater.');

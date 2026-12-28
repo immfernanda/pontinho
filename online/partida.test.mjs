@@ -1,11 +1,11 @@
 import test from'node:test';import assert from'node:assert/strict';
-import{nova as crua,jogar,visao}from'./partida.mjs';import{robo}from'./robo.mjs';import{ehCoringa,jogo}from'./regras.mjs';
+import{nova as crua,jogar,visao}from'./partida.mjs';import{robo}from'./robo.mjs';import{ehCoringa,jogo,louco}from'./regras.mjs';
 const P=k=>Array.from({length:k},(_,i)=>({id:'p'+i,nome:'P'+i}));
 const nova=p=>{const e=crua(p);return jogar(e,e.corta,{t:'corta',em:50})};
 const N='cope',c=(x,b=0)=>{const v={A:1,J:11,Q:12,K:13}[x.slice(0,-1)]??+x.slice(0,-1);return N.indexOf(x.at(-1))*13+v-1+b*52},m=t=>t.split(' ').map(x=>c(x));
 const mesa=(mao,vira='5c',outra='2p 9o')=>{const e=nova(P(2));Object.assign(e,{vira:c(vira),fase:'descarta'});e.maos.p0=m(mao);e.maos.p1=m(outra);return e};
 const inteiro=e=>assert.equal(new Set([...(e.baralho||[]),...Object.values(e.maos).flat(),...(e.viraUsada||e.vira===null?[]:[e.vira]),...e.monte,...e.lixo,...e.jogos.flatMap(g=>g.cs)]).size,104);
-test('partidas inteiras de robos, com 104 cartas e jogos validos sempre',()=>{for(const k of[2,2,2,2,3,4]){const e=nova(P(k));let t=0;while(e.fase!=='acabou'&&t++<4000){if(e.fase==='fim'){jogar(e,null,{t:'segue'});continue}jogar(e,e.vez,robo(visao(e,e.vez)));inteiro(e);e.jogos.forEach(g=>assert(jogo(g.cs,e.vira)))}
+test('partidas inteiras de robos, com 104 cartas e jogos validos sempre',()=>{for(const k of[2,2,2,2,3,4]){const e=nova(P(k));let t=0;while(e.fase!=='acabou'&&t++<4000){if(e.fase==='fim'){jogar(e,null,{t:'segue'});continue}jogar(e,e.vez,robo(visao(e,e.vez)));inteiro(e);e.jogos.forEach(g=>assert(louco(g.cs)||jogo(g.cs,e.vira)))}
   assert.equal(e.fase,'acabou');assert(e.pontos[e.fim.venceu]<100);const tot=o=>Object.values(o).reduce((x,y)=>x+y,0);assert.equal(e.rodadas.reduce((a,r)=>a+tot(r.p)+tot(r.multas),0),tot(e.pontos))}});
 test('nove cartas para cada e quatro coringas no baralho',()=>{const e=nova(P(2));assert.deepEqual(visao(e,'p0').cartas,{p0:9,p1:9});assert.equal(Array.from({length:104},(_,i)=>i).filter(c=>ehCoringa(c,e.vira)).length,4)});
 test('a visao nao entrega a mao dos outros nem o monte',()=>{const e=nova(P(2)),t=visao(e,'p0');assert.equal(t.maos,undefined);assert.equal(typeof t.monte,'number');jogar(e,'p0',{t:'monte'});assert.equal(visao(e,'p1').ult.c,null)});
@@ -28,3 +28,5 @@ test('corte: a primeira e a de baixo do monte de cima, o resto sai do monte de b
     jogar(e,'p0',{t:'corta',em});const ordem=[b[104-em],...b.slice(0,104-em).reverse(),...b.slice(105-em).reverse()];
     assert.deepEqual(e.maos.p0,ordem.slice(0,18).filter((_,i)=>i%2===0));assert.deepEqual(e.maos.p1,ordem.slice(0,18).filter((_,i)=>i%2));assert.equal(e.vira,ordem[18]);assert.deepEqual([...e.monte].reverse(),ordem.slice(19));assert.equal(e.vez,'p0');inteiro(e)}});
 test('na rodada seguinte trocam: quem cortou embaralha',()=>{const e=nova(P(2));e.fase='fim';jogar(e,null,{t:'segue'});assert.equal(e.corta,'p1');assert.equal(e.embaralha,'p0')});
+test('trocar pelo coringa da mesa leva ele para a mao',()=>{const e=mesa('8p Kc 2o');e.jogos=[{id:'p1',cs:m('7p 6e 9p 10p')}];assert.throws(()=>jogar(e,'p0',{t:'troca',j:0,cs:m('Kc')}),/coringa/);jogar(e,'p0',{t:'troca',j:0,cs:m('8p')});assert.deepEqual(e.maos.p0,m('Kc 2o 6e'));assert.deepEqual(e.jogos[0].cs,m('7p 8p 9p 10p'));assert.equal(e.vez,'p0');
+  const f=mesa('9o Kc 2o');f.fase='compra';f.lixo=m('8p');f.jogos=[{id:'p1',cs:m('7p 6e 9p 10p')}];jogar(f,'p0',{t:'lixo'});assert.throws(()=>jogar(f,'p0',{t:'descarta',c:c('Kc')}),/Primeiro/);jogar(f,'p0',{t:'troca',j:0,cs:m('8p')});jogar(f,'p0',{t:'descarta',c:c('Kc')});assert.equal(f.vez,'p1')});
