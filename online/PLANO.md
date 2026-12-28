@@ -1,6 +1,6 @@
 # Pontinho online: plano
 
-Estado: motor de regras e mesa contra o robô prontos, em `/online/`. Falta criar a conta do servidor e ligar duas pessoas.
+Estado: mesa contra o robô no ar. Salas para duas pessoas prontas em `servidor/` e testadas localmente; falta publicar na Cloudflare e pôr o endereço em `PADRAO`, no `rede.mjs`.
 
 ## Regras da casa
 

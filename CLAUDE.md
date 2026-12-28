@@ -13,11 +13,13 @@ O site sai do GitHub Pages, branch `main`, pasta raiz: https://immfernanda.githu
 Os caminhos precisam ser relativos, porque o site fica em `/pontinho/`.
 * `online/`: jogo de cartas em endereço próprio, `/pontinho/online/`. Por enquanto contra o robô. `regras.mjs` tem baralho, coringa e jogos; `partida.mjs`, a rodada (o servidor vai usar o mesmo arquivo); `robo.mjs`, o robô; `index.html`, a mesa. `NIVEIS`, no `robo.mjs`, é a chance de o robô se distrair; `node online/niveis.mjs` mede quem bate mais. `FRASES` são as reações. Partida em andamento fica no `localStorage`, chave `pontinho_mesa`. O plano está em `online/PLANO.md`.
 
+* `servidor/`: salas online, na Cloudflare (Worker mais um Durable Object, configurados no `wrangler.jsonc` da raiz). `casa.mjs` tem as regras de quem está online, salas, senha e convite, sem rede; `worker.mjs` só liga isso aos WebSockets. A tela conversa por `online/rede.mjs`; com `PADRAO` vazio, o jogo entre pessoas fica escondido. O servidor usa os mesmos `partida.mjs` e `regras.mjs`, então mudar regra exige publicar os dois.
+
 ## Testar
 
 `python3 -m http.server 8000` e abrir http://localhost:8000 em largura de celular (390 px).
 
-Regras do online: `node --test online/regras.test.mjs online/partida.test.mjs`. Contas de probabilidade: `node online/probabilidade.mjs`.
+Regras do online e salas: `node --test online/*.test.mjs servidor/*.test.mjs`. Servidor local: `npx wrangler dev --port 8787` e abrir `/online/?servidor=http://localhost:8787` (só vale em localhost). Contas de probabilidade: `node online/probabilidade.mjs`.
 
 ## Regras do jogo
 

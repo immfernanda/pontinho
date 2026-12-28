@@ -123,12 +123,32 @@ dialog{border:2px solid var(--ink);border-radius:24px;padding:20px;width:min(440
 .niv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 auto 12px}.niv button{padding:0 6px}.niv [aria-pressed=true]{background:var(--ink);color:#fff}
 .mao .ct[data-e]::before{content:"";position:absolute;z-index:1;left:9%;bottom:7%;width:13px;height:13px;border-radius:50%;background:var(--sol);border:2px solid var(--ink)}
 .dando .pilhao.toque{cursor:pointer;animation:pode .7s infinite alternate ease-in-out}
+/* casa: quem esta online e salas */
+.casa{background:var(--li);max-width:none}.casa>*{width:100%;max-width:490px;margin-inline:auto}
+.casa .cab{display:flex;align-items:center;gap:8px;margin-bottom:14px}.casa .cab .g{font-size:26px;margin-right:auto}
+.casa h2{font-size:23px;margin:22px auto 10px;display:flex;align-items:center;gap:9px}.casa h2 b{background:var(--sol);border:2px solid var(--ink);border-radius:9px;padding:2px 9px;font:inherit;font-size:18px}
+.casa ul{list-style:none;padding:0;margin:0 auto;display:grid;gap:8px}
+.casa li{display:flex;align-items:center;gap:12px;background:var(--cr);border:2px solid var(--ink);border-radius:18px;padding:7px 9px}
+.casa li>div{flex:1;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.casa li small{display:block;font-weight:600;font-size:13.5px;opacity:.75}
+.casa li button{background:var(--sol)}.casa li button:disabled{background:none;border-style:dashed}
+.casa li img,.lug img{width:46px;height:46px;object-fit:contain}
+.casa .nada{background:none;border-style:dashed;font-size:15px}
+.minha{background:var(--pe);color:var(--cr);border:3px solid var(--ink);border-radius:26px;padding:18px 16px;text-align:center}.minha button{color:var(--ink)}
+.minha .cod{font:400 min(18vw,84px)/1 Lilita;letter-spacing:.04em}.minha p{font-size:15px}
+.lugs{display:flex;justify-content:center;gap:16px;margin:14px 0 16px}.lug{width:104px;font-weight:800;font-size:15px;overflow-wrap:anywhere}.lug span{display:grid;place-items:center;height:92px;border:3px solid var(--ink);border-radius:20px;background:var(--co);margin-bottom:6px}.lug span img{width:84px;height:84px}.lug.vago span{background:none;border:3px dashed #ffffffa0;font:400 40px/1 Lilita}
+.minha .bts{display:grid;gap:12px}.minha .go{width:100%}.minha .li{background:var(--li)}.minha .sai{background:none;border:0;color:var(--cr);text-decoration:underline;text-underline-offset:4px}
+.pe .dois{display:grid;gap:11px}.pe .branco{background:#fff}
+dialog form{display:grid;gap:12px}dialog form input{width:100%;height:50px;border:2px solid var(--ink);border-radius:14px;padding:0 14px;font-size:16px}dialog form button:not(.fraco){background:var(--sol)}
+#caiu{position:fixed;z-index:9;left:0;right:0;top:0;background:var(--co);border-bottom:2px solid var(--ink);text-align:center;font-weight:800;font-size:14px;padding:calc(5px + env(safe-area-inset-top)) 10px 6px}
 </style>
 </head>
 <body>
 <main id="tela"></main>
-<div id="aviso" role="status" hidden></div><div id="minha" role="status" hidden></div>
+<div id="aviso" role="status" hidden></div><div id="minha" role="status" hidden></div><div id="caiu" role="status" hidden>Sem conexão. Tentando voltar.</div>
 <dialog id="reagir"><h2>Fala alguma coisa</h2><div class="frs" id="frs"></div><form class="sua" id="sua"><input id="frase" maxlength="40" autocomplete="off" placeholder="Escreva a sua" aria-label="Sua frase"><button>Falar</button></form><button onclick="this.closest('dialog').close()">Fechar</button></dialog>
+<dialog id="criar"><h2>Nova sala</h2><form><p>Com senha, só entra quem souber. Quem recebe o seu link entra direto.</p><input id="senha1" maxlength="30" autocomplete="off" placeholder="Senha, se quiser" aria-label="Senha, se quiser"><button>Criar</button><button type="button" class="fraco" data-x>Voltar</button></form></dialog>
+<dialog id="senha"><h2>Essa sala tem senha</h2><form><input id="senha2" maxlength="30" autocomplete="off" placeholder="Senha" aria-label="Senha" required><button>Entrar</button><button type="button" class="fraco" data-x>Voltar</button></form></dialog>
+<dialog id="convite"><h2 id="cv-t"></h2><form><button>Entrar</button><button type="button" class="fraco" data-x>Agora não</button></form></dialog>
 <dialog id="niveis"><h2>Como o robô joga?</h2><div class="niv" id="niv"></div><p id="nivt" style="margin-bottom:14px"></p><button onclick="this.closest('dialog').close()">Fechar</button></dialog>
 <dialog id="regras"><h2>Regras da casa</h2><ul>
 <li>Nove cartas, dois baralhos, sem os coringas impressos.</li>
@@ -150,6 +170,7 @@ dialog{border:2px solid var(--ink);border-radius:24px;padding:20px;width:min(440
 import{REGRAS,n,s,ehCoringa,montar,vermelha,jogo,encosta,troca,plano,uso,loucoComCoringa,paraBater,valor}from'./regras.mjs';
 import{nova,jogar,visao}from'./partida.mjs';
 import{robo,NIVEIS}from'./robo.mjs';
+import{SERVIDOR,abre}from'./rede.mjs';
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const GENTE=['unicornio','cogumelo','caveira','pao','leitora','mago','chippig','minhoca','aranha','zumbi','goblin','broto','helice','rato','robo','broco','astro','skate','torrada','gato','olho','cartola','coruja','drago'];
 const PATH=['M12 21C3 14 1 10 3 6c2-4 7-3 9 1 2-4 7-5 9-1 2 4 0 8-9 15Z','M12 1l8 11-8 11-8-11Z','M12 1c8 7 10 10 9 14-1 3-5 4-8 1l2 7H9l2-7c-3 3-7 2-8-1-1-4 1-7 9-14Z','M12 2a5 5 0 0 1 4 8 5 5 0 1 1-3 7l2 6H9l2-6a5 5 0 1 1-3-7 5 5 0 0 1 4-8Z'];
@@ -160,10 +181,13 @@ const dizer=c=>`${NOME[n(c)]} de ${NAIPE[s(c)]}`;
 const carta=(c,vira,tag='span',at='',k='')=>{const w=vira!=null&&ehCoringa(c,vira);return `<${tag} class="ct ${vermelha(c)?'r':''} ${w?'cor':''} ${k}" ${at} aria-label="${dizer(c)}${w?', coringa':''}"${tag==='span'?' role="img"':''}><b>${LETRA[n(c)]||n(c)}</b>${naipe(c,'p')}${w?img('unicornio'):FIG[n(c)]?img(FIG[n(c)]):naipe(c,'m')}</${tag}>`};
 
 const CH='pontinho_mesa';let E=null,sel=new Set(),caiu=null,novaC=null,ordem='naipe',fala='',rel=0,eu={nome:'',p:'unicornio'},nivel='leve',corto=Math.random()<.5,minhas=[];
+// jogo entre pessoas: V0 e a ultima visao que o servidor mandou; guardada e a partida contra o robo
+let modo='mesa',rede=null,casa={gente:[],salas:[]},sala=null,V0=null,guardada=null,dando=false,alvo=null,conhece=false;
+const on=()=>!!V0,ver=()=>V0||visao(E,'eu'),manda=j=>on()&&(envia({t:'jogada',j}),true);
 // aproveita nome e personagem do placar, so para leitura
 try{const d=JSON.parse(localStorage.pontinho||'{}').conf?.jogadores?.[0];if(d){eu.nome=d.nome||'';const k=(d.img||'').slice(2);if(GENTE.includes(k))eu.p=k}}catch{}
-try{const d=JSON.parse(localStorage[CH]||'null');if(d){E=d.E?.jogos?d.E:null;if(E)E.regras={...REGRAS};eu=d.eu||eu;ordem=d.ordem||ordem;if(d.nivel in NIVEIS)nivel=d.nivel;corto=d.corto??corto;if(Array.isArray(d.minhas))minhas=d.minhas.map(String).slice(0,8)}}catch{}
-const salva=()=>{try{localStorage[CH]=JSON.stringify({E,eu,ordem,nivel,corto,minhas})}catch{}};
+try{const d=JSON.parse(localStorage[CH]||'null');if(d){E=d.E?.jogos?d.E:null;if(E)E.regras={...REGRAS};eu=d.eu||eu;ordem=d.ordem||ordem;if(d.nivel in NIVEIS)nivel=d.nivel;conhece=!!d.eu?.nome;if(d.casa&&SERVIDOR)modo='casa';corto=d.corto??corto;if(Array.isArray(d.minhas))minhas=d.minhas.map(String).slice(0,8)}}catch{}
+const salva=()=>{try{localStorage[CH]=JSON.stringify({E:on()?guardada:E,casa:modo==='casa'||on(),eu,ordem,nivel,corto,minhas})}catch{}};
 const aviso=t=>{$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>$('aviso').hidden=true,2200)};
 const sorte=a=>a[Math.floor(Math.random()*a.length)];
 const FALA={vez:['Vai, eu tenho o dia todo.','Pensa com carinho.','Essa carta é boa. Para mim.','Sem pressa. Mentira.'],monte:['Comprei. Sem comentários.','Olha só o que veio.','Hum. Interessante.'],lixo:['Obrigado pelo presente.','Era essa mesmo.','Seu lixo, meu luxo.'],vira:['O vira é meu.'],desce:['Olha que lindo.','Desci. E agora?'],troca:['Esse coringa agora é meu.','Obrigado pelo coringa.'],poe:['Cabe mais uma.','Encostei, com licença.'],inicio:['Cartas na mesa.','Nem embaralhei direito.']};
@@ -183,20 +207,21 @@ function reage(t,m='pula',rs=RESP){
   const r=c.getBoundingClientRect(),b=$('minha');b.textContent=t;b.style.left=Math.max(10,r.left+8)+'px';b.style.top=r.top-14+'px';b.hidden=false;mexe('.eu',m);
   if(!calmo())b.animate([{scale:'.3',opacity:0},{scale:'1.08',opacity:1},{scale:'1'}],{duration:260});
   clearTimeout(calado);calado=setTimeout(()=>b.hidden=true,2600);
+  if(on()){envia({t:'reage',f:t,m});return}
   clearTimeout(volta);volta=setTimeout(()=>{if(!E)return;fala=sorte(rs);const x=document.querySelector('.outra .balao');if(x){x.textContent=fala;mexe('.outra',sorte(Object.keys(MOV)))}},1100);
 }
 
 function entrada(){
   document.title='Mesa de pontinho';
   $('tela').className='entra';
-  $('tela').innerHTML=`<h1 class="gr">Pontinho</h1><h2>Quem é você?</h2><input id="nome" maxlength="16" autocomplete="off" placeholder="Seu nome" aria-label="Seu nome" value="${esc(eu.nome)}"><div class="quem">${GENTE.map(k=>`<button data-p="${k}" aria-pressed="${k===eu.p}" aria-label="${k}">${img(k)}</button>`).join('')}</div><h2>Como o robô joga?</h2><div class="niv">${chips()}</div><div class="pe"><button class="go" data-a="jogar">Sentar à mesa</button><p>Por enquanto, contra o robô.</p></div>`;
+  $('tela').innerHTML=`<h1 class="gr">Pontinho</h1><h2>Quem é você?</h2><input id="nome" maxlength="16" autocomplete="off" placeholder="Seu nome" aria-label="Seu nome" value="${esc(eu.nome)}"><div class="quem">${GENTE.map(k=>`<button data-p="${k}" aria-pressed="${k===eu.p}" aria-label="${k}">${img(k)}</button>`).join('')}</div><h2>Como o robô joga?</h2><div class="niv">${chips()}</div><div class="pe">${SERVIDOR?`<div class="dois"><button class="go" data-a="casa">${alvo?'Entrar na sala '+esc(alvo.sala):'Jogar com gente'}</button><button class="go branco" data-a="jogar">Contra o robô</button></div>`:'<button class="go" data-a="jogar">Sentar à mesa</button><p>Por enquanto, contra o robô.</p>'}</div>`;
 }
 function comecar(){
-  eu.nome=($('nome')?.value||eu.nome).trim()||'Você';
+  eu.nome=($('nome')?.value||eu.nome).trim()||'Você';modo='mesa';
   E=nova([{id:'eu',nome:eu.nome,p:eu.p},{id:'robo',nome:'Robô',p:sorte(GENTE.filter(k=>k!==eu.p))}],undefined,undefined,corto?0:1);corto=!corto;fala=sorte(FALA.inicio);sel.clear();novaC=null;salva();pintar();scrollTo(0,0);
 }
 const P=id=>E.pessoas.find(p=>p.id===id);
-const cara=(id,q)=>`<button class="cara" data-a="${id==='eu'?'reagir':'nivel'}" aria-label="${id==='eu'?'Reagir':'Mudar o nível do robô'}">${img(P(id).p)}${id==='eu'?'<span class="fal" aria-hidden="true">...</span>':''}${q?`<span class="qtd" aria-label="${q} cartas">${q}</span>`:''}<span class="pts" aria-label="${E.pontos[id]} pontos">${E.pontos[id]}</span></button>`;
+const cara=(id,q)=>`<button class="cara" data-a="${id==='eu'?'reagir':'nivel'}" aria-label="${id==='eu'?'Reagir':on()?esc(P(id).nome):'Mudar o nível do robô'}">${img(P(id).p)}${id==='eu'?'<span class="fal" aria-hidden="true">...</span>':''}${q?`<span class="qtd" aria-label="${q} cartas">${q}</span>`:''}<span class="pts" aria-label="${E.pontos[id]} pontos">${E.pontos[id]}</span></button>`;
 const ANEL='<i class="tapete" aria-hidden="true"></i>';
 const juntos=cs=>cs.map(c=>carta(c,E.vira)).join('');
 const baixos=(V,meus,cs)=>{const l=V.jogos.map((g,j)=>[g,j]).filter(([g])=>(g.id==='eu')===meus);
@@ -205,8 +230,9 @@ const baixos=(V,meus,cs)=>{const l=V.jogos.map((g,j)=>[g,j]).filter(([g])=>(g.id
 // jogos da mao que ja podem descer
 const prontos=(V,M)=>M.jogos.filter(g=>!loucoComCoringa(g)||V.mao.length-g.length<2);
 function pintar(){
-  clearTimeout(rel);cena++;if(!E)return entrada();fala=fala||sorte(FALA.inicio);
-  const V=visao(E,'eu');if(V.fim)return resultado(V);if(V.fase==='corte')return telaCorte(V);
+  clearTimeout(rel);cena++;dando=false;if(modo==='casa')return pintarCasa();if(!E)return entrada();
+  if(on()){const o=sala.gente.find(g=>g.id!=='eu');if(o&&!o.on)fala='Minha internet caiu. Já volto.';else if(!fala||/^Minha internet/.test(fala))fala='Valendo!'}else fala=fala||sorte(FALA.inicio);
+  const V=ver();if(V.fim)return resultado(V);if(V.fase==='corte')return telaCorte(V);
   sel.forEach(c=>V.mao.includes(c)||sel.delete(c));
   const outra=V.mesa.find(x=>x!=='eu'),minha=V.vez==='eu',compra=minha&&V.fase==='compra',desc=minha&&V.fase==='descarta',mesa=V.jogos.map(g=>g.cs),S=[...sel];
   const M=montar(V.mao,V.vira),gj=new Map();M.jogos.forEach((g,i)=>g.forEach(c=>gj.set(c,i)));
@@ -231,7 +257,7 @@ function pintar(){
   <section class="eu ${minha?'vez':''}">${cara('eu')}<div><div class="g">${tit}</div><p>${dica}</p></div><button data-a="ordem">Por ${ordem==='naipe'?'número':'naipe'}</button></section>
   <section class="mao" style="--n:${Math.max(1,mao.length-1)}" aria-label="Sua mão">${mao.map((c,i)=>carta(c,V.vira,'button',`data-c="${c}" aria-pressed="${sel.has(c)}" style="--k:${i-meio};${gj.has(c)?`--gj:${CORJ[gj.get(c)%3]}`:''}"${gj.has(c)?' data-j':cola.has(c)?' data-e':''}`,c===novaC?'nova':'')).join('')}</section>
   <div class="acoes"><button class="go" data-a="descarta" ${desc&&S.length===1&&V.deve===null?'':'disabled'}>Descartar</button>${desceS?'<button class="go li" data-a="desce">Baixar</button>':pr.length&&V.deve===null?'<button class="go li" data-a="baixa">Baixar</button>':''}${bate?'<button class="go bate" data-a="bate">Bater!</button>':''}</div>`;
-  caiu=null;if(!minha)rel=setTimeout(vezRobo,V.fase==='compra'?1000:1200);
+  caiu=null;if(!minha&&!on())rel=setTimeout(vezRobo,V.fase==='compra'?1000:1200);
 }
 // ---- embaralhar, cortar e dar
 let cena=0,em=52;const T=46,U=1.5,espera=ms=>new Promise(r=>setTimeout(r,ms)),calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -246,15 +272,17 @@ async function telaCorte(V){
   const t=cena,meu=V.corta==='eu',outra=V.mesa.find(x=>x!=='eu'),N=E.regras.cartas,quem=x=>x==='eu'?'Você':esc(P(x).nome);
   $('tela').className='jogo dando';
   $('tela').innerHTML=`<div class="topo"><span class="g">Pontinho</span><button data-a="regras">Regras</button><button data-a="sair">Sair</button></div>
-  <section class="outra ${meu?'':'vez'}">${cara(outra)}<div><p class="balao">${meu?'Corta aí. Sem olhar.':'Embaralha direito, hein.'}</p><div class="verso" aria-hidden="true">${'<i class="costas falta"></i>'.repeat(N)}</div></div></section>
+  <section class="outra ${meu?'':'vez'}">${cara(outra)}<div><p class="balao">${on()?esc(fala):meu?'Corta aí. Sem olhar.':'Embaralha direito, hein.'}</p><div class="verso" aria-hidden="true">${'<i class="costas falta"></i>'.repeat(N)}</div></div></section>
   <section class="meio"><p class="quemfaz" id="faz" role="status">${quem(V.embaralha)} embaralha</p><div class="emb">${'<i class="costas"></i>'.repeat(16)}</div></section>
-  <section class="eu ${meu?'vez':''}">${cara('eu')}<div><div class="g">${meu?'Você corta':'Você dá as cartas'}</div><p>${meu?'E leva a primeira carta.':P(V.corta).nome+' corta e leva a primeira.'}</p></div></section>
+  <section class="eu ${meu?'vez':''}">${cara('eu')}<div><div class="g">${meu?'Você corta':'Você dá as cartas'}</div><p>${meu?'E leva a primeira carta.':esc(P(V.corta).nome)+' corta e leva a primeira.'}</p></div></section>
   <section class="mao" style="--n:${N-1}">${Array(N).fill('<span class="ct falta"></span>').join('')}</section>
   <div class="acoes"><button class="go" data-a="corta" disabled>Cortar aqui</button></div>`;
+  if(on()&&meu&&!V.passou){riffle();return}
+  if(on()&&!meu&&V.passou){poePilhao(false);$('faz').textContent=P(V.corta).nome+' vai cortar';return}
   if(!meu){
     $('faz').textContent='Embaralhe à vontade';document.querySelector('.acoes').innerHTML='<button class="go li" data-a="embaralha">Embaralhar</button><button class="go" data-a="passa">Passar</button>';return;
   }
-  for(let r=0;r<2;r++){await riffle();if(t!==cena)return}
+  if(!on())for(let r=0;r<2;r++){await riffle();if(t!==cena)return}
   poePilhao(true);$('faz').textContent='Arraste para escolher o corte';$('pilhao').classList.remove('junto');document.querySelector('[data-a=corta]').disabled=false;
   const p=$('pilhao'),poe=ev=>{const r=p.getBoundingClientRect(),e=r.width/198;pilhao(Math.round((ev.clientY-(r.bottom-(104*U+4)*e))/e/U))};
   p.onpointerdown=ev=>{p.setPointerCapture(ev.pointerId);poe(ev)};p.onpointermove=ev=>{if(p.hasPointerCapture(ev.pointerId))poe(ev)};
@@ -270,18 +298,19 @@ function poePilhao(meu){
   document.querySelector('.emb').outerHTML=`<div class="pilhao junto" id="pilhao" ${meu?'role="slider" tabindex="0" aria-label="Onde cortar o baralho" aria-valuemin="4" aria-valuemax="100"':'aria-disabled="true"'}></div>`;pilhao(52);
 }
 async function embaralhar(){
-  const t=cena,bs=[...document.querySelectorAll('.acoes button')];jogar(E,'eu',{t:'embaralha'});salva();
+  const t=cena,bs=[...document.querySelectorAll('.acoes button')];if(!manda({t:'embaralha'})){jogar(E,'eu',{t:'embaralha'});salva()}
   bs.forEach(b=>b.disabled=true);await riffle();if(t===cena)bs.forEach(b=>b.disabled=false);
 }
 async function passar(){
   const t=cena,q=E.corta;document.querySelectorAll('.acoes button').forEach(b=>b.disabled=true);
+  if(manda({t:'passa'}))return;
   poePilhao(false);$('faz').textContent=P(q).nome+' corta';pilhao(robo(visao(E,q)).em);if(!calmo()){await espera(600);if(t!==cena)return}
   darCartas(q,em);
 }
 async function darCartas(id,k){
   const p=$('pilhao');if(p)p.onpointerdown=p.onpointermove=p.onkeydown=null;
   // a partida ja fica valendo aqui; o resto e so desenho
-  jogar(E,id,{t:'corta',em:k});salva();if(calmo())return pintar();
+  if(!on()){jogar(E,id,{t:'corta',em:k});salva()}if(calmo())return pintar();dando=true;
   const t=cena,meu=id==='eu',eus=[...document.querySelectorAll('.mao .ct')],eles=[...document.querySelectorAll('.verso i')],N=eus.length,so=()=>t!==cena;
   document.querySelector('.acoes').innerHTML='<button class="go li" data-a="pula">Pular</button>';
   eus.forEach((x,i)=>{x.outerHTML=carta(E.maos.eu[i],null,'span',`style="--k:${i-(N-1)/2}"`,'falta virada')});const mao=[...document.querySelectorAll('.mao .ct')];
@@ -295,8 +324,8 @@ async function darCartas(id,k){
   $('faz').textContent=meu?P(E.embaralha).nome+' dá as cartas':'Você dá as cartas';
   const ini=E.mesa.indexOf(id),inf=p.querySelector('.inf');
   // quem embaralhou foi voce: cada toque no baralho da uma carta
-  let toque=()=>{},todas=meu;
-  if(!meu){$('faz').textContent='Toque no baralho para dar';p.classList.add('toque');p.onclick=()=>toque();const b=document.querySelector('.acoes');b.innerHTML='<button class="go" data-dar>Dar uma</button><button class="go li" data-todas>Dar todas</button>';
+  let toque=()=>{},todas=meu||on();
+  if(!todas){$('faz').textContent='Toque no baralho para dar';p.classList.add('toque');p.onclick=()=>toque();const b=document.querySelector('.acoes');b.innerHTML='<button class="go" data-dar>Dar uma</button><button class="go li" data-todas>Dar todas</button>';
     b.querySelector('[data-dar]').onclick=()=>toque();b.querySelector('[data-todas]').onclick=()=>{todas=true;toque();p.classList.remove('toque');b.innerHTML='<button class="go li" data-a="pula">Pular</button>'}}
   for(let i=1;i<N*2;i++){if(!todas){await new Promise(r=>toque=r);if(so())return}da(E.mesa[(ini+i)%2],i>>1,inf,260);await espera(145);if(so())return}
   await espera(330);if(so())return;$('faz').textContent='O vira';p.classList.remove('toque');p.classList.add('fecha');
@@ -320,11 +349,85 @@ function resultado(V){
   $('tela').className='';
   $('tela').innerHTML=`<div class="topo"><span class="g">Pontinho</span><button data-a="regras">Regras</button><button data-a="sair">Sair</button></div>
   <section class="placa"><i class="sol"></i><div class="gr">${esc(g.nome)}</div><div class="gr v">${fim?'venceu!':'bateu!'}</div>${img(g.p)}</section>
-  <button class="go fimb" data-a="${fim?'denovo':'segue'}">${fim?'Jogar de novo':'Próxima rodada'}</button>
+  <button class="go fimb" data-a="${fim?'denovo':'segue'}" ${on()&&sala.prontos.includes('eu')?'disabled':''}>${on()&&sala.prontos.includes('eu')?'Esperando '+esc(P(V.mesa.find(x=>x!=='eu')||V.pessoas.find(x=>x.id!=='eu').id).nome):fim?'Jogar de novo':'Próxima rodada'}</button>
   ${V.mesa.map(x=>{const j=V.jogos.filter(k=>k.id===x),m=[...F.maos[x]].sort((a,b)=>valor(b,V.vira)-valor(a,V.vira));return `<section class="res"><header><span class="g">${esc(P(x).nome)}</span><b>${x===F.b?'bateu':'+'+(F.p[x]||0)}${F.multas[x]?`, multa ${F.multas[x]}`:''}, total ${V.pontos[x]}</b></header>${m.length?`<p>Ficou na mão</p><div class="fila"><span class="solta">${juntos(m)}</span></div>`:''}${j.length?`<p>Desceu</p><div class="fila">${j.map(k=>`<span>${juntos(k.cs)}</span>`).join('')}</div>`:''}</section>`}).join('')}`;
 }
+// ---- casa: online, salas e convites
+const envia=m=>{if(rede?.envia(m))return true;aviso('Sem conexão. Tentando voltar.');return false};
+function entrarCasa(){
+  eu.nome=($('nome')?.value||eu.nome).trim();if(!eu.nome){aviso('Diga seu nome primeiro.');$('nome')?.focus();return}
+  conhece=true;modo='casa';salva();pintar();scrollTo(0,0);ligar();
+}
+function ligar(){
+  if(rede)return rede.oi();
+  rede=abre({oi:()=>({nome:eu.nome,p:eu.p}),chegou:recebe,mudou:ok=>{$('caiu').hidden=ok;if(ok&&alvo){const a=alvo;alvo=null;rede.envia({t:'entrar',...a})}}});
+}
+let pedida=null;
+function pedeSala(a){pedida=a;envia({t:'entrar',...a})}
+async function mandaLink(){
+  const u=new URL(location.href);u.search='';u.hash='';if(new URLSearchParams(location.search).get('servidor'))u.searchParams.set('servidor',SERVIDOR);u.searchParams.set('sala',sala.cod);u.searchParams.set('c',sala.chave);
+  const text='Bora de pontinho? Entra na minha sala:';
+  try{if(navigator.share)return await navigator.share({title:'Pontinho',text,url:u.href})}catch(x){if(x.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+' '+u.href);aviso('Link copiado. Mande no WhatsApp.')}catch{prompt('Copie o link:',u.href)}
+}
+function pintarCasa(){
+  document.title='Mesa de pontinho';$('tela').className='casa';
+  const S=sala,outras=casa.gente.filter(g=>g.id!=='eu'),cheia=S&&S.gente.length>1;
+  $('tela').innerHTML=`<div class="cab"><span class="g">Pontinho</span><button data-a="regras">Regras</button><button data-a="voltar">Voltar</button></div>
+  ${S?`<section class="minha"><p>Sua sala${S.senha?', com senha':''}</p><div class="cod">${esc(S.cod)}</div><div class="lugs">${S.gente.map(g=>`<div class="lug"><span>${img(esc(g.p))}</span>${esc(g.nome)}${g.on?'':' (caiu)'}</div>`).join('')}${cheia?'':'<div class="lug vago"><span>?</span>Falta gente</div>'}</div><div class="bts">${cheia?'<button class="go" data-a="comecar">Começar</button>':'<button class="go" data-a="link">Mandar o link</button>'}<button class="sai" data-a="sairsala">Sair da sala</button></div></section>`
+    :'<button class="go" data-a="criar">Criar sala</button>'}
+  <h2>Online agora <b>${casa.gente.length}</b></h2>
+  <ul>${outras.map(g=>{const aqui=S&&S.gente.some(x=>x.id===g.id);return `<li>${img(esc(g.p))}<div>${esc(g.nome)}<small>${aqui?'na sua sala':g.sala?'em outra sala':'dando sopa'}</small></div>${aqui||cheia?'':`<button data-chama="${esc(g.id)}">Chamar</button>`}</li>`}).join('')||'<li class="nada"><div>Só você por aqui. Crie a sala e mande o link.</div></li>'}</ul>
+  ${S?'':`<h2>Salas <b>${casa.salas.length}</b></h2><ul>${casa.salas.map(x=>`<li><div>Sala ${esc(x.cod)}<small>${x.nomes.map(esc).join(' e ')}${x.senha?', com senha':''}</small></div><button data-sala="${esc(x.cod)}" ${x.n>1?'disabled':''}>${x.n>1?(x.joga?'Jogando':'Cheia'):'Entrar'}</button></li>`).join('')||'<li class="nada"><div>Nenhuma sala aberta.</div></li>'}</ul>`}`;
+}
+function recebe(m){
+  if(m.t==='casa'){casa=m;if(meuId)casa=trocaId(m);if(modo==='casa')pintarCasa();return}
+  if(m.t==='erro')return aviso(m.m);
+  if(m.t==='senha'){$('senha2').value='';$('senha').showModal();return}
+  if(m.t==='convite'){pedida={sala:m.sala};$('cv-t').textContent=m.nome+' te chamou para jogar';if(!$('convite').open)$('convite').showModal();return}
+  if(m.t==='reacao'){fala=m.f;const x=document.querySelector('.outra .balao');if(x){x.textContent=m.f;mexe('.outra',m.m)}return}
+  if(m.t==='sala'){
+    meuId=m.eu;const q=trocaId(m);sala=q.sala;casa=trocaId(casa);
+    if(sala)$('convite').close();
+    if(q.V)return chegou(q.V);
+    if(on()){V0=null;E=guardada;guardada=null;fala='';sel.clear();modo='casa';salva();document.querySelectorAll('dialog[open]').forEach(d=>d.close())}
+    if(modo==='casa')pintar();
+  }
+}
+// o servidor usa ids proprios; na tela, voce e sempre 'eu'
+let meuId=null;const trocaId=o=>JSON.parse(JSON.stringify(o).replaceAll(`"${meuId}"`,'"eu"'));
+function chegou(V){
+  const a=V0;if(!a){guardada=E;fala='';sel.clear();novaC=null}
+  modo='mesa';V0=V;E={...V,maos:{eu:[...V.mao]},regras:REGRAS};salva();
+  if(dando)return;
+  if(!a){pintar();scrollTo(0,0);return}
+  if(V.fase==='corte'){
+    if(a.fase!=='corte'||a.passou!==V.passou){if(a.fase!=='corte'){sel.clear();novaC=null;scrollTo(0,0)}return pintar()}
+    if(a.embs!==V.embs&&V.embaralha!=='eu')riffle();
+    const b=document.querySelector('.outra .balao'),o=sala.gente.find(g=>g.id!=='eu');if(b&&o&&!o.on)b.textContent=fala='Minha internet caiu. Já volto.';return;
+  }
+  if(a.fase==='corte'){if(!$('pilhao')){if(!document.querySelector('.emb'))return pintar();poePilhao(false)}pilhao(V.corte);return darCartas(V.corta,em)}
+  if(V.fim){if(!a.fim)return bateu();return pintar()}
+  const u=V.ult,novo=JSON.stringify([a.ult,a.turno,a.mao,a.jogos])!==JSON.stringify([u,V.turno,V.mao,V.jogos]);
+  if(novo&&u){
+    const nome=P(u.id).nome;
+    if(u.id==='eu'){
+      sel.clear();novaC=null;
+      if(['monte','lixo','vira','troca'].includes(u.t))novaC=V.mao.find(c=>!a.mao.includes(c))??null;
+      if(u.t==='lixo'||u.t==='vira')uso(V.mao,novaC,V.jogos.map(g=>g.cs),V.vira)?.cs?.forEach(c=>sel.add(c));
+      if(u.t==='troca')aviso('O coringa é seu');if(u.multa)aviso('Era o coringa! Mais 30 para você.');
+    }else if(u.multa)aviso('Coringa no lixo: 30 para '+nome);
+    else if(u.t!=='descarta')aviso(nome+({monte:' comprou',lixo:' pegou do lixo',vira:' usou o vira',desce:' desceu um jogo',poe:' encostou na mesa',troca:' pegou o coringa da mesa'}[u.t]||' jogou'));
+    if(u.t==='descarta')caiu=u.c;
+  }
+  pintar();
+}
+$('criar').querySelector('form').onsubmit=ev=>{ev.preventDefault();$('criar').close();envia({t:'criar',senha:$('senha1').value.trim()})};
+$('senha').querySelector('form').onsubmit=ev=>{ev.preventDefault();$('senha').close();pedeSala({...pedida,senha:$('senha2').value.trim()})};
+$('convite').querySelector('form').onsubmit=ev=>{ev.preventDefault();$('convite').close();if(on()&&!confirm('Você está em uma partida. Sair dela?'))return;pedeSala(pedida)};
+
 function dica(){
-  if(!E||E.vez!=='eu')return;const j=robo(visao(E,'eu'),'duro');
+  if(!E||E.vez!=='eu')return;if(E.fase==='corte')return;const j=robo(ver(),'duro');
   if(E.fase==='compra')return aviso({monte:'Compre do monte.',lixo:'A do lixo serve. Pegue!',vira:'O vira serve. Pegue!'}[j.t]);
   if(j.t==='bate')return aviso('Dá para bater!');
   sel=new Set(j.cs||[j.c]);pintar();aviso({descarta:'Eu largaria essa.',desce:'Eu baixaria esse jogo.',poe:'Essa cabe no jogo que brilha.',troca:'Essa vale o coringa da mesa.'}[j.t]);
@@ -333,40 +436,54 @@ $('sua').onsubmit=ev=>{ev.preventDefault();const t=$('frase').value.trim();if(!t
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a;
   try{
-    if(b.dataset.p){eu.nome=$('nome').value;eu.p=b.dataset.p;document.querySelectorAll('.quem button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+    if('x'in b.dataset)b.closest('dialog').close();
+    else if(a==='casa')entrarCasa();
+    else if(a==='voltar'){modo='mesa';alvo=null;if(sala)envia({t:'sair'});sala=null;rede?.fecha();rede=null;$('caiu').hidden=true;salva();pintar();scrollTo(0,0)}
+    else if(a==='criar'){$('senha1').value='';$('criar').showModal()}
+    else if(a==='sairsala')envia({t:'sair'});
+    else if(a==='comecar')envia({t:'comecar'});
+    else if(a==='link')mandaLink();
+    else if(b.dataset.chama){if(envia({t:'chamar',id:b.dataset.chama})){b.disabled=true;b.textContent='Chamou'}}
+    else if(b.dataset.sala)pedeSala({sala:b.dataset.sala});
+    else if(b.dataset.p){eu.nome=$('nome').value;eu.p=b.dataset.p;document.querySelectorAll('.quem button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
     else if(b.dataset.n){nivel=b.dataset.n;mostraNiveis();salva()}
     else if(b.dataset.f){const[t,m,rs]=FRASES[b.dataset.f];reage(t,m,rs)}
     else if(b.dataset.fm)reage(minhas[b.dataset.fm]);
     else if(b.dataset.fx){minhas.splice(b.dataset.fx,1);salva();pintarFrases()}
     else if(a==='reagir'){pintarFrases();$('reagir').showModal()}
-    else if(a==='nivel'){mostraNiveis();$('niveis').showModal()}
+    else if(a==='nivel'){if(on())return;mostraNiveis();$('niveis').showModal()}
     else if(a==='dica')dica();
     else if(a==='embaralha')embaralhar();
     else if(a==='passa')passar();
     else if(b.dataset.c){const c=+b.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);pintar()}
-    else if(b.dataset.m){if(!sel.size)throw new Error('Escolha na mão a carta para encostar.');const j=+b.dataset.m,cs=[...sel],tr=cs.length===1&&E.vez==='eu'&&!encosta(E.jogos[j].cs,cs,E.vira)&&troca(E.jogos[j].cs,cs[0],E.vira);jogar(E,'eu',{t:tr?'troca':'poe',j,cs});sel.clear();if(tr){novaC=tr.coringa;aviso('O coringa é seu');salva();pintar()}else depois()}
-    else if(a==='jogar'||a==='denovo')comecar();
+    else if(b.dataset.m){if(!sel.size)throw new Error('Escolha na mão a carta para encostar.');const j=+b.dataset.m,cs=[...sel],tr=cs.length===1&&E.vez==='eu'&&!encosta(E.jogos[j].cs,cs,E.vira)&&troca(E.jogos[j].cs,cs[0],E.vira);if(manda({t:tr?'troca':'poe',j,cs}))return;jogar(E,'eu',{t:tr?'troca':'poe',j,cs});sel.clear();if(tr){novaC=tr.coringa;aviso('O coringa é seu');salva();pintar()}else depois()}
+    else if(a==='jogar'||a==='denovo'&&!on())comecar();
     else if(a==='regras')$('regras').showModal();
+    else if(a==='sair'&&on()){if(confirm('Sair da sala? A partida acaba para todo mundo.'))envia({t:'sair'})}
     else if(a==='sair'){if(E.fase==='acabou'||confirm('Sair desta partida? Ela será apagada.')){E=null;salva();pintar();scrollTo(0,0)}}
     else if(a==='ordem'){ordem=ordem==='naipe'?'valor':'naipe';salva();pintar()}
     else if(a==='monte'||a==='lixo'||a==='vira'){
       if(a==='vira'&&(E.vez!=='eu'||E.fase!=='compra'))return;
-      const antes=new Set(E.maos.eu);jogar(E,'eu',{t:a});novaC=E.maos.eu.find(c=>!antes.has(c));sel.clear();
+      const antes=new Set(E.maos.eu);if(manda({t:a}))return;jogar(E,'eu',{t:a});novaC=E.maos.eu.find(c=>!antes.has(c));sel.clear();
       // pegou para usar: ja deixa escolhido o que desce com ela
       if(a!=='monte')uso(E.maos.eu,novaC,E.jogos.map(g=>g.cs),E.vira)?.cs?.forEach(c=>sel.add(c));
       salva();pintar()}
     // baixa o primeiro jogo pronto, o da primeira barrinha
-    else if(a==='baixa'){const V=visao(E,'eu'),g=prontos(V,montar(V.mao,V.vira))[0];if(g){jogar(E,'eu',{t:'desce',cs:g});sel.clear();depois()}}
-    else if(a==='desce'){jogar(E,'eu',{t:a,cs:[...sel]});sel.clear();depois()}
-    else if(a==='descarta'){const c=[...sel][0];jogar(E,'eu',{t:a,c});sel.clear();caiu=c;if(E.ult.multa)aviso('Era o coringa! Mais 30 para você.');depois()}
-    else if(a==='bate'){jogar(E,'eu',{t:a});bateu()}
-    else if(a==='corta')darCartas('eu',em);
+    else if(a==='baixa'){const V=ver(),g=prontos(V,montar(V.mao,V.vira))[0];if(g){if(manda({t:'desce',cs:g}))return;jogar(E,'eu',{t:'desce',cs:g});sel.clear();depois()}}
+    else if(a==='desce'){if(manda({t:a,cs:[...sel]}))return;jogar(E,'eu',{t:a,cs:[...sel]});sel.clear();depois()}
+    else if(a==='descarta'){const c=[...sel][0];if(manda({t:a,c}))return;jogar(E,'eu',{t:a,c});sel.clear();caiu=c;if(E.ult.multa)aviso('Era o coringa! Mais 30 para você.');depois()}
+    else if(a==='bate'){if(manda({t:a}))return;jogar(E,'eu',{t:a});bateu()}
+    else if(a==='corta'){if(on()){const p=$('pilhao');p.onpointerdown=p.onpointermove=p.onkeydown=null;b.disabled=true;manda({t:'corta',em})}else darCartas('eu',em)}
     else if(a==='pula')pintar();
+    else if((a==='segue'||a==='denovo')&&on())envia({t:a});
     else if(a==='segue'){jogar(E,'eu',{t:a});fala=sorte(FALA.inicio);salva();pintar();scrollTo(0,0)}
   }catch(x){aviso(x.message)}
 });
 if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
-pintar();
+// link de convite: ?sala=ABCD&c=chave
+const qs=new URLSearchParams(location.search);
+if(SERVIDOR&&/^[A-Za-z]{4}$/.test(qs.get('sala')||'')){alvo={sala:qs.get('sala').toUpperCase(),chave:qs.get('c')||''};pedida=alvo;qs.delete('sala');qs.delete('c');history.replaceState(null,'',location.pathname+(qs.size?'?'+qs:''));if(conhece)modo='casa';else{guardada=E;E=null}}
+pintar();if(modo==='casa')ligar();
 </script>
 </body>
 </html>

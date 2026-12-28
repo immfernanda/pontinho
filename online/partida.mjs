@@ -8,7 +8,7 @@ const vivos=e=>e.pessoas.filter(p=>e.pontos[p.id]<e.regras.limite).map(p=>p.id);
 // Uma pessoa embaralha e a outra corta. Quem corta recebe a primeira carta e abre a rodada.
 const dar=(e,rnd)=>{
   const ids=vivos(e),k=e.comeca%ids.length;
-  return Object.assign(e,{mesa:ids,corta:ids[k],embaralha:ids[(k+ids.length-1)%ids.length],vez:ids[k],fase:'corte',turno:0,baralho:embaralhar(rnd),corte:null,maos:Object.fromEntries(ids.map(x=>[x,[]])),vira:null,monte:[],lixo:[],jogos:[],multas:{},viraUsada:false,deve:null,ult:null,fim:null});
+  return Object.assign(e,{mesa:ids,corta:ids[k],embaralha:ids[(k+ids.length-1)%ids.length],vez:ids[k],fase:'corte',turno:0,baralho:embaralhar(rnd),embs:0,passou:false,corte:null,maos:Object.fromEntries(ids.map(x=>[x,[]])),vira:null,monte:[],lixo:[],jogos:[],multas:{},viraUsada:false,deve:null,ult:null,fim:null});
 };
 // O fim da lista e o topo do baralho. em: quantas cartas ficam no monte de cima.
 // Quem corta leva a de baixo do monte de cima; o resto sai do topo do monte de baixo, e o de cima vai para o fundo.
@@ -28,11 +28,12 @@ const encerra=(e,b)=>{
 };
 const pega=(e,id,cs)=>{const m=e.maos[id];if(!Array.isArray(cs)||!cs.length||new Set(cs).size!==cs.length||cs.some(c=>!m.includes(c)))erro('Essa carta não está na sua mão.');return m.filter(c=>!cs.includes(c))};
 
-// jogadas: {t:'embaralha'} {t:'corta',em} {t:'monte'} {t:'lixo'} {t:'vira'} {t:'desce',cs} {t:'poe',j,cs} {t:'troca',j,cs:[c]} {t:'descarta',c} {t:'bate'} {t:'fura'} {t:'segue'}
+// jogadas: {t:'embaralha'} {t:'passa'} {t:'corta',em} {t:'monte'} {t:'lixo'} {t:'vira'} {t:'desce',cs} {t:'poe',j,cs} {t:'troca',j,cs:[c]} {t:'descarta',c} {t:'bate'} {t:'fura'} {t:'segue'}
 export const jogar=(e,id,j,rnd)=>{
   if(j.t==='segue'){if(e.fase!=='fim')erro('A rodada não acabou.');e.comeca++;return dar(e,rnd)}
   if(e.fase==='fim'||e.fase==='acabou')erro('A rodada acabou.');
-  if(j.t==='embaralha'){if(e.fase!=='corte'||id!==e.embaralha)erro('Não é você quem embaralha.');e.baralho=embaralhar(rnd);return e}
+  if(j.t==='embaralha'){if(e.fase!=='corte'||id!==e.embaralha)erro('Não é você quem embaralha.');e.baralho=embaralhar(rnd);e.embs++;return e}
+  if(j.t==='passa'){if(e.fase!=='corte'||id!==e.embaralha)erro('Não é você quem embaralha.');e.passou=true;return e}
   // furar a vez: quem consegue bater com a carta que outra pessoa acabou de largar pega e bate
   if(j.t==='fura'){
     if(e.fase!=='compra'||e.ult?.t!=='descarta'||e.ult.id===id||!e.maos[id])erro('Agora não dá para furar a vez.');
@@ -94,4 +95,4 @@ export const jogar=(e,id,j,rnd)=>{
   e.vez=e.mesa[(e.mesa.indexOf(id)+1)%e.mesa.length];e.fase='compra';return e;
 };
 
-export const visao=(e,id)=>({eu:id,pessoas:e.pessoas,pontos:e.pontos,limite:e.regras.limite,mesa:e.mesa,vez:e.vez,fase:e.fase,corta:e.corta,embaralha:e.embaralha,corte:e.corte,turno:e.turno,vira:e.vira,viraLivre:!e.turno&&!e.viraUsada,viraUsada:e.viraUsada,mao:e.maos[id]||[],cartas:Object.fromEntries(e.mesa.map(x=>[x,e.maos[x].length])),jogos:e.jogos,monte:e.monte.length,lixo:e.lixo.at(-1)??null,pilha:e.lixo.slice(-3),deve:e.deve,ult:e.ult,fim:e.fim,rodadas:e.rodadas});
+export const visao=(e,id)=>({eu:id,pessoas:e.pessoas,pontos:e.pontos,limite:e.regras.limite,mesa:e.mesa,vez:e.vez,fase:e.fase,corta:e.corta,embaralha:e.embaralha,corte:e.corte,embs:e.embs,passou:e.passou,turno:e.turno,vira:e.vira,viraLivre:!e.turno&&!e.viraUsada,viraUsada:e.viraUsada,mao:e.maos[id]||[],cartas:Object.fromEntries(e.mesa.map(x=>[x,e.maos[x].length])),jogos:e.jogos,monte:e.monte.length,lixo:e.lixo.at(-1)??null,pilha:e.lixo.slice(-3),deve:e.deve,ult:e.ult,fim:e.fim,rodadas:e.rodadas});
