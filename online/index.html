@@ -132,13 +132,15 @@ dialog{border:2px solid var(--ink);border-radius:24px;padding:20px;width:min(440
 <li>Compre do monte. Do lixo, só se descer com aquela carta na hora.</li>
 <li>Quem abre a rodada pode usar o vira, também para descer na hora.</li>
 <li>Desça quando quiser, ou segure. Dá para encostar cartas em qualquer sequência da mesa.</li>
+<li>Tem um 2, 2, 2 na mesa e veio outro 2? Pode queimar: coloque em cima.</li>
+<li>Tem a carta que o coringa está substituindo? Coloque no lugar e leve o coringa para a mão.</li>
 <li>Bate quem fica sem carta. Os outros somam a mão inteira.</li>
 <li>Número vale o número, figura 10, ás e coringa 15.</li>
 <li>Largou o coringa no lixo sem bater: 30 pontos na hora.</li>
 <li>Chegou a 100, está fora.</li>
 </ul><button onclick="this.closest('dialog').close()">Entendi</button></dialog>
 <script type="module">
-import{REGRAS,n,s,ehCoringa,montar,vermelha,jogo,encosta,plano,uso,loucoComCoringa,valor}from'./regras.mjs';
+import{REGRAS,n,s,ehCoringa,montar,vermelha,jogo,encosta,troca,plano,uso,loucoComCoringa,valor}from'./regras.mjs';
 import{nova,jogar,visao}from'./partida.mjs';
 import{robo}from'./robo.mjs';
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -157,7 +159,7 @@ try{const d=JSON.parse(localStorage[CH]||'null');if(d){E=d.E?.jogos?d.E:null;if(
 const salva=()=>{try{localStorage[CH]=JSON.stringify({E,eu,ordem})}catch{}};
 const aviso=t=>{$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>$('aviso').hidden=true,2200)};
 const sorte=a=>a[Math.floor(Math.random()*a.length)];
-const FALA={vez:['Vai, eu tenho o dia todo.','Pensa com carinho.','Essa carta é boa. Para mim.','Sem pressa. Mentira.'],monte:['Comprei. Sem comentários.','Olha só o que veio.','Hum. Interessante.'],lixo:['Obrigado pelo presente.','Era essa mesmo.','Seu lixo, meu luxo.'],vira:['O vira é meu.'],desce:['Olha que lindo.','Desci. E agora?'],poe:['Cabe mais uma.','Encostei, com licença.'],inicio:['Cartas na mesa.','Nem embaralhei direito.']};
+const FALA={vez:['Vai, eu tenho o dia todo.','Pensa com carinho.','Essa carta é boa. Para mim.','Sem pressa. Mentira.'],monte:['Comprei. Sem comentários.','Olha só o que veio.','Hum. Interessante.'],lixo:['Obrigado pelo presente.','Era essa mesmo.','Seu lixo, meu luxo.'],vira:['O vira é meu.'],desce:['Olha que lindo.','Desci. E agora?'],troca:['Esse coringa agora é meu.','Obrigado pelo coringa.'],poe:['Cabe mais uma.','Encostei, com licença.'],inicio:['Cartas na mesa.','Nem embaralhei direito.']};
 
 function entrada(){
   document.title='Mesa de pontinho';
@@ -173,7 +175,7 @@ const cara=(id,q)=>`<span class="cara">${img(P(id).p)}${q?`<span class="qtd" ari
 const ANEL='<svg class="anel" viewBox="0 0 300 200" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M40 62C76 14 206 6 254 60M260 138C224 186 94 194 46 140" stroke="#231a35" stroke-width="15"/><path d="M40 62C76 14 206 6 254 60M260 138C224 186 94 194 46 140" stroke="#f6cd5b" stroke-width="8"/></g><path d="M236 62l34 18 4-38ZM64 138l-34-18-4 38Z" fill="#f6cd5b" stroke="#231a35" stroke-width="4" stroke-linejoin="round"/></svg>';
 const juntos=cs=>cs.map(c=>carta(c,E.vira)).join('');
 const baixos=(V,meus,cs)=>{const l=V.jogos.map((g,j)=>[g,j]).filter(([g])=>(g.id==='eu')===meus);
-  return `<section class="baixos" aria-label="${meus?'Seus jogos na mesa':'Jogos do outro lado'}">${l.map(([g,j])=>`<button data-m="${j}" class="${cs.length&&encosta(g.cs,cs,V.vira)?'cabe':''}" aria-label="Jogo na mesa: ${g.cs.map(dizer).join(', ')}">${juntos(g.cs)}</button>`).join('')}</section>`};
+  return `<section class="baixos" aria-label="${meus?'Seus jogos na mesa':'Jogos do outro lado'}">${l.map(([g,j])=>`<button data-m="${j}" class="${cs.length&&(encosta(g.cs,cs,V.vira)||cs.length===1&&troca(g.cs,cs[0],V.vira))?'cabe':''}" aria-label="Jogo na mesa: ${g.cs.map(dizer).join(', ')}">${juntos(g.cs)}</button>`).join('')}</section>`};
 
 // jogos da mao que ja podem descer
 const prontos=(V,M)=>M.jogos.filter(g=>!loucoComCoringa(g)||V.mao.length-g.length<2);
@@ -184,11 +186,11 @@ function pintar(){
   const outra=V.mesa.find(x=>x!=='eu'),minha=V.vez==='eu',compra=minha&&V.fase==='compra',desc=minha&&V.fase==='descarta',mesa=V.jogos.map(g=>g.cs),S=[...sel];
   const M=montar(V.mao,V.vira),gj=new Map();M.jogos.forEach((g,i)=>g.forEach(c=>gj.set(c,i)));
   const resto=[...M.resto].sort(ordem==='naipe'?(a,b)=>s(a)-s(b)||n(a)-n(b):(a,b)=>n(a)-n(b)||s(a)-s(b)),mao=[...M.jogos.flat(),...resto];
-  const bate=desc&&plano(V.mao,mesa,V.vira,undefined,V.deve),g=S.length>2&&jogo(S,V.vira),desceS=desc&&g&&(!loucoComCoringa(g)||V.mao.length-S.length<2),cabe=desc&&S.length&&mesa.some(x=>encosta(x,S,V.vira));
+  const bate=desc&&plano(V.mao,mesa,V.vira,undefined,V.deve),g=S.length>2&&jogo(S,V.vira),desceS=desc&&g&&(!loucoComCoringa(g)||V.mao.length-S.length<2),cabe=desc&&S.length&&mesa.some(x=>encosta(x,S,V.vira)),pegaCor=desc&&S.length===1&&mesa.some(x=>troca(x,S[0],V.vira));
   const doLixo=compra&&V.lixo!==null&&uso(V.mao,V.lixo,mesa,V.vira),doVira=compra&&V.viraLivre&&uso(V.mao,V.vira,mesa,V.vira),pr=prontos(V,M);
   const cor=[...Array(52).keys()].filter(c=>ehCoringa(c,V.vira)),meio=(mao.length-1)/2;
   const tit=compra?'Sua vez!':desc?(V.deve!==null?'Desça com ela':bate?'Dá para bater!':'Descarte uma'):'Vez de '+esc(P(V.vez).nome);
-  const dica=compra?(doLixo?'A do lixo serve. Ou compre do monte.':doVira?'Você abre: o vira serve.':'Compre do monte.'):desc?(cabe?'Toque no jogo que brilha.':desceS?'Pode descer esse jogo.':V.deve!==null?'A carta pega tem que descer agora.':bate?'É só tocar em Bater.':pr.length?'Tem jogo pronto. Desce ou segura?':'Toque na carta que sai.'):'Segura a ansiedade.';
+  const dica=compra?(doLixo?'A do lixo serve. Ou compre do monte.':doVira?'Você abre: o vira serve.':'Compre do monte.'):desc?(pegaCor?'Toque no jogo que brilha e pegue o coringa.':cabe?'Toque no jogo que brilha.':desceS?'Pode descer esse jogo.':V.deve!==null?'A carta pega tem que descer agora.':bate?'É só tocar em Bater.':pr.length?'Tem jogo pronto. Baixa ou segura?':'Toque na carta que sai.'):'Segura a ansiedade.';
   $('tela').className='jogo';
   $('tela').innerHTML=`<div class="topo"><span class="g">Pontinho</span><button data-a="regras">Regras</button><button data-a="sair">Sair</button></div>
   <section class="outra ${minha?'':'vez'}">${cara(outra,V.cartas[outra])}<div><p class="balao">${esc(fala)}</p><div class="verso" aria-hidden="true">${'<i class="costas"></i>'.repeat(V.cartas[outra])}</div></div></section>
@@ -201,7 +203,7 @@ function pintar(){
   ${baixos(V,true,desc?S:[])}
   <section class="eu ${minha?'vez':''}">${cara('eu')}<div><div class="g">${tit}</div><p>${dica}</p></div><button data-a="ordem">Por ${ordem==='naipe'?'número':'naipe'}</button></section>
   <section class="mao" style="--n:${Math.max(1,mao.length-1)}" aria-label="Sua mão">${mao.map((c,i)=>carta(c,V.vira,'button',`data-c="${c}" aria-pressed="${sel.has(c)}" style="--k:${i-meio};${gj.has(c)?`--gj:${CORJ[gj.get(c)%3]}`:''}"${gj.has(c)?' data-j':''}`,c===novaC?'nova':'')).join('')}</section>
-  <div class="acoes"><button class="go" data-a="descarta" ${desc&&S.length===1&&V.deve===null?'':'disabled'}>Descartar</button>${desceS?'<button class="go li" data-a="desce">Descer jogo</button>':pr.length&&V.deve===null?'<button class="go li" data-a="separa">Separar</button>':''}${bate?'<button class="go bate" data-a="bate">Bater!</button>':''}</div>`;
+  <div class="acoes"><button class="go" data-a="descarta" ${desc&&S.length===1&&V.deve===null?'':'disabled'}>Descartar</button>${desceS?'<button class="go li" data-a="desce">Baixar</button>':pr.length&&V.deve===null?'<button class="go li" data-a="baixa">Baixar</button>':''}${bate?'<button class="go bate" data-a="bate">Bater!</button>':''}</div>`;
   caiu=null;if(!minha)rel=setTimeout(vezRobo,V.fase==='compra'?1000:1200);
 }
 // ---- embaralhar, cortar e dar
@@ -258,7 +260,7 @@ async function darCartas(id,k){
 function depois(){novaC=null;salva();E.fim?bateu():pintar()}
 function vezRobo(){
   const q=E.vez,j=robo(visao(E,q));jogar(E,q,j);
-  if(!E.fim){fala=E.ult.multa?'Larguei o coringa. Que burrice.':sorte(FALA[j.t==='descarta'?'vez':j.t]);if(j.t==='descarta')caiu=j.c;if(j.t==='desce'||j.t==='poe')aviso(P(q).nome+(j.t==='desce'?' desceu um jogo':' encostou na mesa'));if(E.ult.multa)aviso('Coringa no lixo: 30 para '+P(q).nome)}
+  if(!E.fim){fala=E.ult.multa?'Larguei o coringa. Que burrice.':sorte(FALA[j.t==='descarta'?'vez':j.t]);if(j.t==='descarta')caiu=j.c;if(j.t==='desce'||j.t==='poe')aviso(P(q).nome+(j.t==='desce'?' desceu um jogo':' encostou na mesa'));if(j.t==='troca')aviso(P(q).nome+' pegou o coringa da mesa');if(E.ult.multa)aviso('Coringa no lixo: 30 para '+P(q).nome)}
   depois();
 }
 function bateu(){
@@ -280,7 +282,7 @@ document.addEventListener('click',ev=>{
   try{
     if(b.dataset.p){eu.nome=$('nome').value;eu.p=b.dataset.p;document.querySelectorAll('.quem button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
     else if(b.dataset.c){const c=+b.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);pintar()}
-    else if(b.dataset.m){if(!sel.size)throw new Error('Escolha na mão a carta para encostar.');jogar(E,'eu',{t:'poe',j:+b.dataset.m,cs:[...sel]});sel.clear();depois()}
+    else if(b.dataset.m){if(!sel.size)throw new Error('Escolha na mão a carta para encostar.');const j=+b.dataset.m,cs=[...sel],tr=cs.length===1&&E.vez==='eu'&&!encosta(E.jogos[j].cs,cs,E.vira)&&troca(E.jogos[j].cs,cs[0],E.vira);jogar(E,'eu',{t:tr?'troca':'poe',j,cs});sel.clear();if(tr){novaC=tr.coringa;aviso('O coringa é seu');salva();pintar()}else depois()}
     else if(a==='jogar'||a==='denovo')comecar();
     else if(a==='regras')$('regras').showModal();
     else if(a==='sair'){if(E.fase==='acabou'||confirm('Sair desta partida? Ela será apagada.')){E=null;salva();pintar();scrollTo(0,0)}}
@@ -291,7 +293,8 @@ document.addEventListener('click',ev=>{
       // pegou para usar: ja deixa escolhido o que desce com ela
       if(a!=='monte')uso(E.maos.eu,novaC,E.jogos.map(g=>g.cs),E.vira)?.cs?.forEach(c=>sel.add(c));
       salva();pintar()}
-    else if(a==='separa'){const V=visao(E,'eu'),pr=prontos(V,montar(V.mao,V.vira)),k=pr.findIndex(g=>g.length===sel.size&&g.every(c=>sel.has(c)));sel=new Set(pr[(k+1)%pr.length]);pintar()}
+    // baixa o primeiro jogo pronto, o da primeira barrinha
+    else if(a==='baixa'){const V=visao(E,'eu'),g=prontos(V,montar(V.mao,V.vira))[0];if(g){jogar(E,'eu',{t:'desce',cs:g});sel.clear();depois()}}
     else if(a==='desce'){jogar(E,'eu',{t:a,cs:[...sel]});sel.clear();depois()}
     else if(a==='descarta'){const c=[...sel][0];jogar(E,'eu',{t:a,c});sel.clear();caiu=c;if(E.ult.multa)aviso('Era o coringa! Mais 30 para você.');depois()}
     else if(a==='bate'){jogar(E,'eu',{t:a});bateu()}

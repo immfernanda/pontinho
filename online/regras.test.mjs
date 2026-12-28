@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import{montar,jogo,louco,loucoComCoringa,encosta,plano,uso,soma,ehCoringa,valor,distribuir,embaralhar}from './regras.mjs';
+import{montar,jogo,louco,loucoComCoringa,encosta,plano,uso,troca,soma,ehCoringa,valor,distribuir,embaralhar}from './regras.mjs';
 const N='cope';const c=(x,b=0)=>{const v={A:1,J:11,Q:12,K:13}[x.slice(0,-1)]??+x.slice(0,-1);return N.indexOf(x.at(-1))*13+v-1+b*52};
 const m=t=>{const v={};return t.split(' ').map(x=>c(x,(v[x]=(v[x]??-1)+1)))};
 const v5=c('5c');// coringa: 6 preto
@@ -12,9 +12,11 @@ test('coringa no meio da sequencia, nunca na ponta',()=>{assert.deepEqual(jogo(m
 test('um coringa por jogo',()=>assert.equal(jogo(m('7c 6e 9c 6p Jc'),v5),null));
 test('coringa no proprio lugar e carta normal',()=>{assert(jogo(m('6e 7e 8e'),v5));assert(!loucoComCoringa(jogo(m('6e 6p 6c'),v5)))});
 test('jogo louco com coringa e reconhecido',()=>{const g=jogo(m('7c 7o 6e'),v5);assert(louco(g)&&loucoComCoringa(g));assert(!loucoComCoringa(jogo(m('7c 7o 7e'),v5)));assert(!loucoComCoringa(jogo(m('7c 6e 9c'),v5)))});
-test('encostar: 6 e 7 no 3 4 5; coringa e 8; coringa sozinho nao',()=>{const g=m('3e 4e 5e'),v=c('9c');assert.deepEqual(encosta(g,m('7e 6e'),v),m('3e 4e 5e 6e 7e'));assert.deepEqual(encosta(g,m('10p 7e'),v),m('3e 4e 5e 10p 7e'));assert.equal(encosta(g,m('10p'),v),null);assert.equal(encosta(g,m('7e'),v),null);assert.equal(encosta(g,m('6p'),v),null);assert.equal(encosta(m('7c 7o 7e'),m('7p'),v),null)});
+test('encostar: 6 e 7 no 3 4 5; coringa e 8; coringa sozinho nao',()=>{const g=m('3e 4e 5e'),v=c('9c');assert.deepEqual(encosta(g,m('7e 6e'),v),m('3e 4e 5e 6e 7e'));assert.deepEqual(encosta(g,m('10p 7e'),v),m('3e 4e 5e 10p 7e'));assert.equal(encosta(g,m('10p'),v),null);assert.equal(encosta(g,m('7e'),v),null);assert.equal(encosta(g,m('6p'),v),null)});
 test('plano junta mao, mesa e descarte',()=>{const v=c('9c'),mesa=[m('3e 4e 5e')];const p=plano(m('6e 10p 8e 2o 2p 2c Ko'),mesa,v);assert(p);assert.equal(p.c,c('Ko'));assert.equal(plano(m('6e 9p 2o 2p Ko'),mesa,v),null);assert.deepEqual(plano(m('6e'),mesa,v).c,c('6e'));assert.equal(plano(m('6e 7e'),mesa,v)!==null,true)});
 test('montar acha o mesmo que a busca bruta',()=>{const bruta=(h,v)=>{if(!h.length)return 0;const[a,...r]=h;let b=1+bruta(r,v);for(let i=0;i<1<<r.length;i++){const g=[a,...r.filter((_,k)=>i>>k&1)];if(g.length>2&&jogo(g,v))b=Math.min(b,bruta(r.filter((_,k)=>!(i>>k&1)),v))}return b};
   for(let k=0;k<60;k++){const d=distribuir(2),h=d.maos[0].slice(0,8),x=montar(h,d.vira);assert.equal(x.soltas,bruta(h,d.vira));assert.equal(x.jogos.flat().length+x.resto.length,8)}});
 test('104 cartas, sem repetir nem sumir',()=>{assert.equal(new Set(embaralhar()).size,104);const d=distribuir(2);assert.equal(new Set([...d.maos.flat(),d.vira,...d.monte]).size,104);assert.equal(d.monte.length,85)});
 test('nao gasta o coringa se ha a carta natural',()=>assert.deepEqual(montar(m('7o 8o 9o 6p Kc'),v5).jogos,[m('7o 8o 9o')]));
+test('queimar: mesma carta em cima do jogo louco, de qualquer naipe',()=>{const g=m('2c 2o 2e');assert.equal(encosta(g,[c('2c',1)],v5).length,4);assert.equal(encosta(g,m('2p 3p'),v5),null);assert.equal(encosta(g,m('6p'),v5),null);assert.equal(encosta([...g,c('2p')],[c('2p',1)],v5).length,5);assert(plano(m('2p Kc'),[g],v5))});
+test('trocar pelo coringa so com a carta exata',()=>{const g=m('7p 6e 9p 10p');assert.deepEqual(troca(g,c('8p'),v5),{g:m('7p 8p 9p 10p'),coringa:c('6e')});for(const x of['8e','8c','Jp','6p'])assert.equal(troca(g,c(x),v5),null);assert.equal(troca(m('7p 8p 9p'),c('10p'),v5),null);assert.equal(troca(m('6e 7e 8e'),c('9e'),v5),null)});

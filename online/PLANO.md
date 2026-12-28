@@ -14,6 +14,8 @@ Vêm de quem joga; a base é a [Copag](https://www.copagloja.com.br/regras-jogos
 * Na vez: compra do monte. Do lixo, só se descer com aquela carta na hora, em jogo novo ou encostando.
 * Quem abre a rodada pode usar o vira no lugar da compra, também para descer na hora.
 * Desce quando quiser, ou segura. Dá para encostar cartas em sequência de qualquer pessoa.
+* Queimar: carta de mesmo valor, de qualquer naipe, vai em cima do jogo louco da mesa.
+* Quem tem a carta que o coringa substitui numa sequência coloca no lugar e leva o coringa.
 * Bate quem fica sem carta, com ou sem descarte. Quem perde soma a mão inteira.
 * Pontos: número vale o número, figura 10, ás e coringa 15. Largar o coringa no lixo sem bater custa 30 na hora.
 
@@ -21,7 +23,8 @@ Vêm de quem joga; a base é a [Copag](https://www.copagloja.com.br/regras-jogos
 
 * Na sequência, o ás entra antes do 2 ou depois do rei.
 * A obrigação de descer vale para o lixo e o vira, não para o monte.
-* Não se encosta uma quarta carta no jogo louco.
+* Queimar e trocar pelo coringa valem em jogo de qualquer pessoa, também com carta do lixo.
+* O coringa trocado vai para a mão, sem obrigação de usar na hora.
 * A multa pode eliminar. Aí a partida acaba na hora.
 
 ## Probabilidade
