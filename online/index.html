@@ -55,7 +55,7 @@ main{max-width:520px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 1
 .baixos .cabe{background:var(--sol);animation:pode .5s infinite alternate}.baixos button:focus-visible{outline:3px solid var(--sol)}
 .baixos p{font-size:13px;color:#ffffffa8;align-self:center}
 .meio{flex:1;display:grid;place-items:center;min-height:0;position:relative}
-.anel{position:absolute;width:min(98vw,52svh,470px);aspect-ratio:1.5;left:50%;top:50%;translate:-50% -50%;opacity:.9;pointer-events:none;overflow:visible}
+.tapete{position:absolute;width:min(112vw,54svh,540px);aspect-ratio:1.72;left:50%;top:50%;translate:-50% -50%;border-radius:50%;background:#185a64;pointer-events:none}
 .trio{position:relative;z-index:1;display:flex;align-items:center;gap:min(5vw,24px)}
 .pilha{display:grid;justify-items:center;gap:6px;color:var(--cr);font-size:13.5px;font-weight:800;text-align:center;line-height:1.1}
 .pilha>button{all:unset;position:relative;cursor:pointer;display:block;width:var(--m);height:calc(var(--m)*1.4);border-radius:11px;touch-action:manipulation}.pilha>button:focus-visible{outline:3px solid var(--sol);outline-offset:3px}
@@ -67,20 +67,16 @@ main{max-width:520px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 1
 .meio .pilha>b{font-weight:800}
 
 /* carta */
-.ct{--l:var(--w2,var(--w));--n1:#ea5a43;position:relative;display:block;flex:none;width:var(--l);height:calc(var(--l)*1.42);padding:0;min-height:0;border:2px solid var(--ink);border-radius:calc(var(--l)*.17);background:var(--n1);box-shadow:inset 0 0 0 calc(var(--l)*.05) #fff;color:#fff;overflow:hidden;transition:transform .14s}
-.ct.s1{--n1:#f08a24}.ct.s2{--n1:#4a3690}.ct.s3{--n1:#2f8f5b}
-.ct::before{content:"";position:absolute;left:17%;top:13%;width:66%;height:74%;background:#fff;border-radius:50%;transform:rotate(28deg)}
-.ct b{position:absolute;z-index:1;left:10%;top:7%;font:400 calc(var(--l)*.37)/.9 Lilita;letter-spacing:-.05em;-webkit-text-stroke:calc(var(--l)*.075) var(--ink);paint-order:stroke fill}
-.ct i{position:absolute;inset:0;display:grid;place-items:center;padding:4% 0 0 4%;font:400 calc(var(--l)*.74)/1 Lilita;letter-spacing:-.06em;color:var(--n1);-webkit-text-stroke:calc(var(--l)*.07) var(--ink);paint-order:stroke fill}
-.ct svg{position:absolute;z-index:1;overflow:visible;fill:#fff;stroke:var(--ink);stroke-width:4;paint-order:stroke;stroke-linejoin:round}.ct .p{left:11%;top:33%;width:23%}.ct .m{right:10%;bottom:7%;width:29%}
-.ct.cor{background:repeating-conic-gradient(from 5deg at 50% 50%,#f6cd5b 0 15deg,#ffe49a 15deg 30deg)}.ct.cor::before{display:none}
-.ct img{position:absolute;right:5%;bottom:5%;width:74%;height:66%;object-fit:contain;object-position:100% 100%}
-
+.ct{--l:var(--w2,var(--w));position:relative;display:block;flex:none;width:var(--l);height:calc(var(--l)*1.4);padding:0;min-height:0;border:2px solid var(--ink);border-radius:calc(var(--l)*.15);background:var(--cr);color:var(--ink);overflow:hidden;transition:transform .14s}
+.ct.r{color:#d8432a}.ct.cor{background:var(--sol)}
+.ct b{position:absolute;left:8%;top:5%;font:400 calc(var(--l)*.4)/.9 Lilita;letter-spacing:-.04em}
+.ct svg{position:absolute;fill:currentColor}.ct .p{left:9%;top:34%;width:23%}.ct .m{right:7%;bottom:6%;width:52%}
+.ct img{position:absolute;right:-6%;bottom:0;width:86%;height:62%;object-fit:contain;object-position:100% 100%}
 .mao{display:flex;justify-content:center;padding-top:26px!important;padding-bottom:14px!important}
-.mao .ct{overflow:visible;transform:translateY(calc(var(--k)*var(--k)*.55px)) rotate(calc(var(--k)*1.3deg));transform-origin:50% 130%}.mao .ct+.ct{margin-left:min(5px,calc((min(100vw,520px) - 34px - var(--w))/var(--n) - var(--w)))}
+.mao .ct{overflow:visible;box-shadow:-2px 0 0 #231a3530;transform:translateY(calc(var(--k)*var(--k)*.55px)) rotate(calc(var(--k)*1.3deg));transform-origin:50% 130%}.mao .ct+.ct{margin-left:min(5px,calc((min(100vw,520px) - 34px - var(--w))/var(--n) - var(--w)))}
 .mao .ct[data-j]::after{content:"";position:absolute;inset:-9px 1px auto;height:6px;border-radius:9px;border:1.5px solid var(--ink);background:var(--gj)}
-.mao .nova{box-shadow:inset 0 0 0 calc(var(--l)*.05) #fff,0 0 0 3px var(--sol);animation:cai .35s cubic-bezier(.3,1.5,.5,1)}
-.mao .ct[aria-pressed=true]{transform:translateY(-20px) rotate(calc(var(--k)*1.3deg));box-shadow:inset 0 0 0 calc(var(--l)*.05) #fff,0 0 0 3px #fff}
+.mao .nova{box-shadow:0 0 0 3px var(--sol);animation:cai .35s cubic-bezier(.3,1.5,.5,1)}
+.mao .ct[aria-pressed=true]{transform:translateY(-20px) rotate(calc(var(--k)*1.3deg));box-shadow:0 0 0 3px #fff}
 @keyframes cai{from{transform:translateY(-90px) rotate(14deg);opacity:0}}
 .eu{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;color:var(--cr);isolation:isolate}.eu .cara{--av:58px;border-width:3px;border-radius:15px;background:var(--li)}.eu .cara::before{inset:-16px}
 .eu .g{font-size:20px}.eu p{font-size:14px;line-height:1.2}.eu button{color:var(--ink);font-size:13.5px;min-height:40px;padding:0 10px}
@@ -146,11 +142,11 @@ import{robo}from'./robo.mjs';
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const GENTE=['unicornio','cogumelo','caveira','pao','leitora','mago','chippig','minhoca','aranha','zumbi','goblin','broto','helice','rato','robo','broco','astro','skate','torrada','gato','olho','cartola','coruja','drago'];
 const PATH=['M12 21C3 14 1 10 3 6c2-4 7-3 9 1 2-4 7-5 9-1 2 4 0 8-9 15Z','M12 1l8 11-8 11-8-11Z','M12 1c8 7 10 10 9 14-1 3-5 4-8 1l2 7H9l2-7c-3 3-7 2-8-1-1-4 1-7 9-14Z','M12 2a5 5 0 0 1 4 8 5 5 0 1 1-3 7l2 6H9l2-6a5 5 0 1 1-3-7 5 5 0 0 1 4-8Z'];
-const NOME=['','Ás',2,3,4,5,6,7,8,9,10,'Valete','Dama','Rei'],NAIPE=['copas','ouros','espadas','paus'],LETRA={1:'A',11:'J',12:'Q',13:'K'},CORJ=['#f6cd5b','#f49ac1','#9fd3e6'];
+const NOME=['','Ás',2,3,4,5,6,7,8,9,10,'Valete','Dama','Rei'],NAIPE=['copas','ouros','espadas','paus'],LETRA={1:'A',11:'J',12:'Q',13:'K'},FIG={11:'pao',12:'leitora',13:'caveira'},CORJ=['#f6cd5b','#f49ac1','#9fd3e6'];
 const img=k=>`<img src="../personagens/${k}.webp" alt="" draggable="false">`;
 const naipe=(c,k)=>`<svg class="${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[s(c)]}"/></svg>`;
 const dizer=c=>`${NOME[n(c)]} de ${NAIPE[s(c)]}`;
-const carta=(c,vira,tag='span',at='',k='')=>{const w=vira!=null&&ehCoringa(c,vira);return `<${tag} class="ct s${s(c)} ${w?'cor':''} ${k}" ${at} aria-label="${dizer(c)}${w?', coringa':''}"${tag==='span'?' role="img"':''}><b>${LETRA[n(c)]||n(c)}</b>${naipe(c,'p')}${w?img('unicornio'):`<i aria-hidden="true">${LETRA[n(c)]||n(c)}</i>${naipe(c,'m')}`}</${tag}>`};
+const carta=(c,vira,tag='span',at='',k='')=>{const w=vira!=null&&ehCoringa(c,vira);return `<${tag} class="ct ${vermelha(c)?'r':''} ${w?'cor':''} ${k}" ${at} aria-label="${dizer(c)}${w?', coringa':''}"${tag==='span'?' role="img"':''}><b>${LETRA[n(c)]||n(c)}</b>${naipe(c,'p')}${w?img('unicornio'):FIG[n(c)]?img(FIG[n(c)]):naipe(c,'m')}</${tag}>`};
 
 const CH='pontinho_mesa';let E=null,sel=new Set(),caiu=null,novaC=null,ordem='naipe',fala='',rel=0,eu={nome:'',p:'unicornio'};
 // aproveita nome e personagem do placar, so para leitura
@@ -172,7 +168,7 @@ function comecar(){
 }
 const P=id=>E.pessoas.find(p=>p.id===id);
 const cara=(id,q)=>`<span class="cara">${img(P(id).p)}${q?`<span class="qtd" aria-label="${q} cartas">${q}</span>`:''}<span class="pts" aria-label="${E.pontos[id]} pontos">${E.pontos[id]}</span></span>`;
-const ANEL='<svg class="anel" viewBox="0 0 300 200" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M40 62C76 14 206 6 254 60M260 138C224 186 94 194 46 140" stroke="#231a35" stroke-width="15"/><path d="M40 62C76 14 206 6 254 60M260 138C224 186 94 194 46 140" stroke="#f6cd5b" stroke-width="8"/></g><path d="M236 62l34 18 4-38ZM64 138l-34-18-4 38Z" fill="#f6cd5b" stroke="#231a35" stroke-width="4" stroke-linejoin="round"/></svg>';
+const ANEL='<i class="tapete" aria-hidden="true"></i>';
 const juntos=cs=>cs.map(c=>carta(c,E.vira)).join('');
 const baixos=(V,meus,cs)=>{const l=V.jogos.map((g,j)=>[g,j]).filter(([g])=>(g.id==='eu')===meus);
   return `<section class="baixos" aria-label="${meus?'Seus jogos na mesa':'Jogos do outro lado'}">${l.map(([g,j])=>`<button data-m="${j}" class="${cs.length&&(encosta(g.cs,cs,V.vira)||cs.length===1&&troca(g.cs,cs[0],V.vira))?'cabe':''}" aria-label="Jogo na mesa: ${g.cs.map(dizer).join(', ')}">${juntos(g.cs)}</button>`).join('')}</section>`};
