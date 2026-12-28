@@ -1,5 +1,5 @@
 // Conexao com o servidor das salas. Endereco vazio esconde o jogo entre pessoas.
-const PADRAO='';
+const PADRAO='https://pontinho-salas.immfernanda.workers.dev';
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 export const SERVIDOR=(local&&new URLSearchParams(location.search).get('servidor'))||PADRAO;
 const CH='pontinho_chave';

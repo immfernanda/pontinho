@@ -1,6 +1,6 @@
 # Pontinho online: plano
 
-Estado: mesa contra o robô no ar. Salas para duas pessoas prontas em `servidor/` e testadas localmente; falta publicar na Cloudflare e pôr o endereço em `PADRAO`, no `rede.mjs`.
+Estado: mesa contra o robô no ar. Salas para duas pessoas e placar compartilhado no ar, na Cloudflare. Falta mesa com três ou mais.
 
 ## Regras da casa
 
@@ -67,5 +67,6 @@ Servidor sugerido: Cloudflare Durable Objects. Cada sala é um objeto com conex�
 
 1. Mesa contra o robô, sem servidor. Feita.
 2. Regras da casa e mesa com as pessoas frente a frente. Feita; ajustes conforme o uso.
-3. Servidor com sala, link e volta depois de queda.
-4. Provocações, revanche e histórico junto do placar.
+3. Servidor com sala, link e volta depois de queda. Feita.
+4. Provocações, revanche e histórico junto do placar. Feita.
+5. Três ou mais pessoas na mesa, com furar a vez.

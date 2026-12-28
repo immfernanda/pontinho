@@ -11,9 +11,13 @@ Placar em PWA para o jogo de cartas pontinho, de 2 a 10 pessoas. Uso caseiro, em
 
 O site sai do GitHub Pages, branch `main`, pasta raiz: https://immfernanda.github.io/pontinho/
 Os caminhos precisam ser relativos, porque o site fica em `/pontinho/`.
-* `online/`: jogo de cartas em endereço próprio, `/pontinho/online/`. Por enquanto contra o robô. `regras.mjs` tem baralho, coringa e jogos; `partida.mjs`, a rodada (o servidor vai usar o mesmo arquivo); `robo.mjs`, o robô; `index.html`, a mesa. `NIVEIS`, no `robo.mjs`, é a chance de o robô se distrair; `node online/niveis.mjs` mede quem bate mais. `FRASES` são as reações. Partida em andamento fica no `localStorage`, chave `pontinho_mesa`. O plano está em `online/PLANO.md`.
+* `online/`: jogo de cartas em endereço próprio, `/pontinho/online/`. Contra o robô ou entre duas pessoas. `regras.mjs` tem baralho, coringa e jogos; `partida.mjs`, a rodada (o servidor usa o mesmo arquivo); `robo.mjs`, o robô; `index.html`, a mesa. `NIVEIS`, no `robo.mjs`, é a chance de o robô se distrair; `node online/niveis.mjs` mede quem bate mais. `FRASES` são as reações. Partida em andamento fica no `localStorage`, chave `pontinho_mesa`. O plano está em `online/PLANO.md`.
 
-* `servidor/`: salas online, na Cloudflare (Worker mais um Durable Object, configurados no `wrangler.jsonc` da raiz). `casa.mjs` tem as regras de quem está online, salas, senha e convite, sem rede; `worker.mjs` só liga isso aos WebSockets. A tela conversa por `online/rede.mjs`; com `PADRAO` vazio, o jogo entre pessoas fica escondido. O servidor usa os mesmos `partida.mjs` e `regras.mjs`, então mudar regra exige publicar os dois.
+* `servidor/`: salas online, na Cloudflare (Worker mais um Durable Object, configurados no `wrangler.jsonc` da raiz). `casa.mjs` tem as regras de quem está online, salas, senha e convite, sem rede; `worker.mjs` só liga isso aos WebSockets. A tela conversa por `online/rede.mjs`; com `PADRAO` vazio, o jogo entre pessoas fica escondido. `placar.mjs` guarda o placar compartilhado, um objeto por código. O servidor usa os mesmos `partida.mjs` e `regras.mjs`, então mudar regra exige publicar os dois.
+
+* `conexao.js`: placar em vários celulares, no `index.html`. `SALA` cuida do código (`localStorage.pontinho_sala`); `PLACAR` compara o aparelho com a última versão vista do servidor (`pontinho_base`), manda só o que mudou e junta o que mudou nos dois lados. Funciona sem internet e envia depois.
+
+O servidor está no ar em https://pontinho-salas.immfernanda.workers.dev (conta da Fernanda). **O GitHub Pages não publica o servidor.** Mudou algo em `servidor/`, `online/regras.mjs` ou `online/partida.mjs`: rode `npx wrangler deploy` também, ou peça ao Claude com o conector do Cloudflare. O `wrangler.jsonc` já descreve o que está publicado; não crie outro servidor.
 
 ## Testar
 
@@ -34,6 +38,8 @@ Ficam no `localStorage`, chave `pontinho`: `{conf, jogos}`.
 
 * Partida: `{id, inicio, fim, limite, jog: [ids], rodadas: [{b: quemBateu, p: {id: pontos}}], castigo}`
 * Jogador: `{id, nome, cor, jeito, v, p, m, img, fora}`. `v` e `p` são os títulos ao vencer e ao perder, `m` é a mania, `img` é `p:nome` (personagem pronto) ou uma imagem em data URL.
+* Cada rodada tem `k`, um identificador, para juntar marcações feitas ao mesmo tempo em celulares diferentes.
+* Partida online terminada entra no histórico sozinha (`guardaPlacar`, no `online/index.html`), ligada pelo nome da pessoa.
 * Totais, vencedor, cartas e conquistas são calculados das rodadas, nunca salvos.
 * `normConf` e `normJogo` leem formatos antigos. Mantenha isso, para ninguém perder o histórico.
 

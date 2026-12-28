@@ -4,6 +4,7 @@
   "main": "servidor/worker.mjs",
   "compatibility_date": "2026-04-06",
   "workers_dev": true,
-  "durable_objects": { "bindings": [{ "name": "CASA", "class_name": "CasaDO" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CasaDO"] }]
+  "durable_objects": { "bindings": [{ "name": "CASA", "class_name": "CasaDO" }, { "name": "PLACAR", "class_name": "PlacarDO" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CasaDO", "PlacarDO"] }],
+  "observability": { "enabled": true }
 }

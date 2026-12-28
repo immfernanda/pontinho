@@ -137,7 +137,7 @@ dialog{border:2px solid var(--ink);border-radius:24px;padding:20px;width:min(440
 .minha .cod{font:400 min(18vw,84px)/1 Lilita;letter-spacing:.04em}.minha p{font-size:15px}
 .lugs{display:flex;justify-content:center;gap:16px;margin:14px 0 16px}.lug{width:104px;font-weight:800;font-size:15px;overflow-wrap:anywhere}.lug span{display:grid;place-items:center;height:92px;border:3px solid var(--ink);border-radius:20px;background:var(--co);margin-bottom:6px}.lug span img{width:84px;height:84px}.lug.vago span{background:none;border:3px dashed #ffffffa0;font:400 40px/1 Lilita}
 .minha .bts{display:grid;gap:12px}.minha .go{width:100%}.minha .li{background:var(--li)}.minha .sai{background:none;border:0;color:var(--cr);text-decoration:underline;text-underline-offset:4px}
-.pe .dois{display:grid;gap:11px}.pe .branco{background:#fff}
+.pe a{color:inherit;font-weight:800;padding:8px;text-underline-offset:3px}.pe .dois{display:grid;gap:11px}.pe .branco{background:#fff}
 dialog form{display:grid;gap:12px}dialog form input{width:100%;height:50px;border:2px solid var(--ink);border-radius:14px;padding:0 14px;font-size:16px}dialog form button:not(.fraco){background:var(--sol)}
 #caiu{position:fixed;z-index:9;left:0;right:0;top:0;background:var(--co);border-bottom:2px solid var(--ink);text-align:center;font-weight:800;font-size:14px;padding:calc(5px + env(safe-area-inset-top)) 10px 6px}
 </style>
@@ -184,8 +184,8 @@ const CH='pontinho_mesa';let E=null,sel=new Set(),caiu=null,novaC=null,ordem='na
 // jogo entre pessoas: V0 e a ultima visao que o servidor mandou; guardada e a partida contra o robo
 let modo='mesa',rede=null,casa={gente:[],salas:[]},sala=null,V0=null,guardada=null,dando=false,alvo=null,conhece=false;
 const on=()=>!!V0,ver=()=>V0||visao(E,'eu'),manda=j=>on()&&(envia({t:'jogada',j}),true);
-// aproveita nome e personagem do placar, so para leitura
-try{const d=JSON.parse(localStorage.pontinho||'{}').conf?.jogadores?.[0];if(d){eu.nome=d.nome||'';const k=(d.img||'').slice(2);if(GENTE.includes(k))eu.p=k}}catch{}
+// aproveita nome e personagem do placar, menos quando ele e dividido: ai a primeira pessoa pode ser a outra
+try{const d=localStorage.pontinho_sala?null:JSON.parse(localStorage.pontinho||'{}').conf?.jogadores?.[0];if(d){eu.nome=d.nome||'';const k=(d.img||'').slice(2);if(GENTE.includes(k))eu.p=k}}catch{}
 try{const d=JSON.parse(localStorage[CH]||'null');if(d){E=d.E?.jogos?d.E:null;if(E)E.regras={...REGRAS};eu=d.eu||eu;ordem=d.ordem||ordem;if(d.nivel in NIVEIS)nivel=d.nivel;conhece=!!d.eu?.nome;if(d.casa&&SERVIDOR)modo='casa';corto=d.corto??corto;if(Array.isArray(d.minhas))minhas=d.minhas.map(String).slice(0,8)}}catch{}
 const salva=()=>{try{localStorage[CH]=JSON.stringify({E:on()?guardada:E,casa:modo==='casa'||on(),eu,ordem,nivel,corto,minhas})}catch{}};
 const aviso=t=>{$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>$('aviso').hidden=true,2200)};
@@ -214,7 +214,7 @@ function reage(t,m='pula',rs=RESP){
 function entrada(){
   document.title='Mesa de pontinho';
   $('tela').className='entra';
-  $('tela').innerHTML=`<h1 class="gr">Pontinho</h1><h2>Quem é você?</h2><input id="nome" maxlength="16" autocomplete="off" placeholder="Seu nome" aria-label="Seu nome" value="${esc(eu.nome)}"><div class="quem">${GENTE.map(k=>`<button data-p="${k}" aria-pressed="${k===eu.p}" aria-label="${k}">${img(k)}</button>`).join('')}</div><h2>Como o robô joga?</h2><div class="niv">${chips()}</div><div class="pe">${SERVIDOR?`<div class="dois"><button class="go" data-a="casa">${alvo?'Entrar na sala '+esc(alvo.sala):'Jogar com gente'}</button><button class="go branco" data-a="jogar">Contra o robô</button></div>`:'<button class="go" data-a="jogar">Sentar à mesa</button><p>Por enquanto, contra o robô.</p>'}</div>`;
+  $('tela').innerHTML=`<h1 class="gr">Pontinho</h1><h2>Quem é você?</h2><input id="nome" maxlength="16" autocomplete="off" placeholder="Seu nome" aria-label="Seu nome" value="${esc(eu.nome)}"><div class="quem">${GENTE.map(k=>`<button data-p="${k}" aria-pressed="${k===eu.p}" aria-label="${k}">${img(k)}</button>`).join('')}</div><h2>Como o robô joga?</h2><div class="niv">${chips()}</div><div class="pe">${SERVIDOR?`<div class="dois"><button class="go" data-a="casa">${alvo?'Entrar na sala '+esc(alvo.sala):'Jogar com gente'}</button><button class="go branco" data-a="jogar">Contra o robô</button></div>`:'<button class="go" data-a="jogar">Sentar à mesa</button><p>Por enquanto, contra o robô.</p>'}<p><a href="../">Ir para o placar</a></p></div>`;
 }
 function comecar(){
   eu.nome=($('nome')?.value||eu.nome).trim()||'Você';modo='mesa';
@@ -395,10 +395,26 @@ function recebe(m){
   }
 }
 // o servidor usa ids proprios; na tela, voce e sempre 'eu'
+// partida entre pessoas terminada entra no historico do placar deste celular. O id sai do proprio
+// resultado, entao quem divide o placar nao guarda duas vezes.
+function guardaPlacar(V){
+  try{
+    const d=JSON.parse(localStorage.pontinho||'null')||{conf:{ver:7,jogadores:[]},jogos:[]},nm=x=>String(x).trim().toLowerCase(),de={},g=[...V.pessoas].sort((a,b)=>nm(a.nome)<nm(b.nome)?-1:1);
+    if(!Array.isArray(d.conf?.jogadores)||!Array.isArray(d.jogos)||new Set(g.map(p=>nm(p.nome))).size<g.length)return;
+    const txt=JSON.stringify(V.rodadas.map(r=>g.map(p=>[nm(p.nome),r.p[p.id]||0,r.multas[p.id]||0])));let h=7n;for(const c of txt)h=(h*131n+BigInt(c.codePointAt(0)))%(2n**64n);
+    const id='o'+h.toString(36);if(d.jogos.some(j=>j.id===id))return;
+    for(const p of g){let q=d.conf.jogadores.find(x=>nm(x.nome)===nm(p.nome));if(!q){q={id:'o'+[...nm(p.nome)].reduce((a,c)=>(a*131+c.codePointAt(0))%2**45,7).toString(36),nome:p.nome,cor:d.conf.jogadores.length%10,img:'p:'+p.p};d.conf.jogadores.push(q)}q.fora=false;de[p.id]=q.id}
+    const rodadas=V.rodadas.map(({b,p,multas},i)=>{const s={};for(const x of g){const v=(p[x.id]||0)+(multas[x.id]||0);if(v||x.id in p)s[de[x.id]]=v}return{b:de[b??V.fim.venceu],p:s,c:{},k:'o'+i}});
+    // nao passa na frente de uma partida que esta sendo marcada
+    const inicio=Math.min(Date.now(),...d.jogos.filter(j=>!j.fim).map(j=>j.inicio-1));
+    d.jogos.push({id,inicio,fim:Date.now(),limite:V.limite,jog:g.map(p=>de[p.id]),rodadas,online:true});localStorage.pontinho=JSON.stringify(d);
+  }catch{}
+}
 let meuId=null;const trocaId=o=>JSON.parse(JSON.stringify(o).replaceAll(`"${meuId}"`,'"eu"'));
 function chegou(V){
   const a=V0;if(!a){guardada=E;fala='';sel.clear();novaC=null}
   modo='mesa';V0=V;E={...V,maos:{eu:[...V.mao]},regras:REGRAS};salva();
+  if(V.fase==='acabou')guardaPlacar(V);
   if(dando)return;
   if(!a){pintar();scrollTo(0,0);return}
   if(V.fase==='corte'){
@@ -434,7 +450,10 @@ function dica(){
 }
 $('sua').onsubmit=ev=>{ev.preventDefault();const t=$('frase').value.trim();if(!t)return;$('frase').value='';if(!minhas.includes(t)&&!FRASES.some(f=>f[0]===t)){minhas.push(t);minhas=minhas.slice(-8);salva()}reage(t)};
 document.addEventListener('click',ev=>{
-  const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a;
+  const b=ev.target.closest('button');
+  // tocar fora das cartas solta tudo o que estava escolhido
+  if(!b){if(E&&sel.size&&ev.target.closest('.jogo')){sel.clear();pintar()}return}
+  const a=b.dataset.a;
   try{
     if('x'in b.dataset)b.closest('dialog').close();
     else if(a==='casa')entrarCasa();
