@@ -7,6 +7,7 @@ Estado: motor de regras e mesa contra o robô prontos, em `/online/`. Falta cria
 Vêm de quem joga; a base é a [Copag](https://www.copagloja.com.br/regras-jogos/pontinho). Números que variam ficam em `REGRAS`, no `regras.mjs`.
 
 * Dois baralhos, sem os curingas impressos. Nove cartas para cada pessoa.
+* Uma pessoa embaralha, a outra corta onde quiser. Quem corta leva a carta de baixo do monte de cima; o resto é dado a partir do topo do monte de baixo, alternando. O monte de cima vai para o fundo. A cada rodada trocam. Quem corta abre a rodada (a confirmar).
 * Coringa: a carta seguinte ao vira, nos dois naipes da cor oposta. Vira 5 vermelho, coringa 6 preto. São quatro. Um por jogo.
 * Sequência: três ou mais do mesmo naipe. O coringa fica no meio, nunca na ponta.
 * Jogo louco: três cartas de mesmo valor e naipes diferentes. Com coringa, só desce para bater.

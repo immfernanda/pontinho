@@ -106,6 +106,18 @@ dialog{border:2px solid var(--ink);border-radius:24px;padding:20px;width:min(440
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #aviso{top:calc(8px + env(safe-area-inset-top))!important;bottom:auto!important;pointer-events:none;z-index:6}
 .baixos{position:relative;z-index:1}.acoes .go{white-space:nowrap}
+/* embaralhar, cortar e dar as cartas */
+.dando .outra,.dando .mao{position:relative;z-index:3}.dando .meio{z-index:2}
+.pilhao{--pw:min(40vw,24svh,180px);position:relative;width:var(--pw);height:calc(var(--pw)*1.2);touch-action:none;cursor:ns-resize;outline-offset:14px;border-radius:12px}
+.pilhao[aria-disabled=true]{cursor:default}.pilhao:focus-visible{outline:3px solid var(--sol)}
+.pilhao>div{position:absolute;left:0;width:100%;transition:transform .4s cubic-bezier(.3,1.2,.5,1)}.pilhao svg{display:block;width:100%;overflow:visible}
+.pilhao .sup{transform:translate(7%,-7%) rotate(-2deg)}.pilhao.junto .sup{transform:none}
+.pilhao.aberto .inf{transform:translateX(58%)}.pilhao.aberto .sup{transform:translate(-58%,var(--desce))}
+.pilhao.fecha .inf{transform:none;z-index:1}.pilhao.fecha .sup{transform:translateY(var(--desce))}
+.emb{position:absolute;left:50%;top:50%;width:var(--m);height:calc(var(--m)*1.4);translate:-50% -50%}.emb i{position:absolute;inset:0;border-radius:11px}
+.dando .falta{visibility:hidden}.dando .ct.virada{background:repeating-linear-gradient(45deg,var(--co) 0 6px,#f58a72 6px 12px)}.dando .ct.virada>*,.dando .ct.virada::before{visibility:hidden}
+.viraf{position:absolute;z-index:2;left:50%;top:50%;translate:-50% -50%;--w2:var(--m)}
+.quemfaz{position:absolute;top:12px;left:0;right:0;text-align:center;color:var(--cr);font:400 22px/1.1 Lilita}
 </style>
 </head>
 <body>
@@ -113,6 +125,7 @@ dialog{border:2px solid var(--ink);border-radius:24px;padding:20px;width:min(440
 <div id="aviso" role="status" hidden></div>
 <dialog id="regras"><h2>Regras da casa</h2><ul>
 <li>Nove cartas, dois baralhos, sem os coringas impressos.</li>
+<li>Uma pessoa embaralha, a outra corta. Quem corta leva a carta de baixo do monte de cima e abre a rodada. O resto sai do monte de baixo.</li>
 <li>Coringa: o número seguinte ao vira, na cor oposta. Virou 5 vermelho, coringa é o 6 preto. Um por jogo.</li>
 <li>Sequência: três ou mais do mesmo naipe. O coringa fica sempre no meio, nunca na ponta.</li>
 <li>Jogo louco: três cartas iguais de naipes diferentes. Com coringa, só para bater.</li>
@@ -165,8 +178,8 @@ const baixos=(V,meus,cs)=>{const l=V.jogos.map((g,j)=>[g,j]).filter(([g])=>(g.id
 // jogos da mao que ja podem descer
 const prontos=(V,M)=>M.jogos.filter(g=>!loucoComCoringa(g)||V.mao.length-g.length<2);
 function pintar(){
-  clearTimeout(rel);if(!E)return entrada();fala=fala||sorte(FALA.inicio);
-  const V=visao(E,'eu');if(V.fim)return resultado(V);
+  clearTimeout(rel);cena++;if(!E)return entrada();fala=fala||sorte(FALA.inicio);
+  const V=visao(E,'eu');if(V.fim)return resultado(V);if(V.fase==='corte')return telaCorte(V);
   sel.forEach(c=>V.mao.includes(c)||sel.delete(c));
   const outra=V.mesa.find(x=>x!=='eu'),minha=V.vez==='eu',compra=minha&&V.fase==='compra',desc=minha&&V.fase==='descarta',mesa=V.jogos.map(g=>g.cs),S=[...sel];
   const M=montar(V.mao,V.vira),gj=new Map();M.jogos.forEach((g,i)=>g.forEach(c=>gj.set(c,i)));
@@ -190,6 +203,57 @@ function pintar(){
   <section class="mao" style="--n:${Math.max(1,mao.length-1)}" aria-label="Sua mão">${mao.map((c,i)=>carta(c,V.vira,'button',`data-c="${c}" aria-pressed="${sel.has(c)}" style="--k:${i-meio};${gj.has(c)?`--gj:${CORJ[gj.get(c)%3]}`:''}"${gj.has(c)?' data-j':''}`,c===novaC?'nova':'')).join('')}</section>
   <div class="acoes"><button class="go" data-a="descarta" ${desc&&S.length===1&&V.deve===null?'':'disabled'}>Descartar</button>${desceS?'<button class="go li" data-a="desce">Descer jogo</button>':pr.length&&V.deve===null?'<button class="go li" data-a="separa">Separar</button>':''}${bate?'<button class="go bate" data-a="bate">Bater!</button>':''}</div>`;
   caiu=null;if(!minha)rel=setTimeout(vezRobo,V.fase==='compra'?1000:1200);
+}
+// ---- embaralhar, cortar e dar
+let cena=0,em=52;const T=46,U=1.5,espera=ms=>new Promise(r=>setTimeout(r,ms)),calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+// monte de cartas visto de lado, com k cartas
+const monte3d=k=>{const h=k*U;let l='';for(let y=T+3;y<T+h-1;y+=3)l+=`M3 ${y}H187`;return `<svg viewBox="-4 -4 198 ${T+h+8}" aria-hidden="true"><path d="M0 ${T}V${T+h}H190V${T}Z" fill="#fbf4e6" stroke="#231a35" stroke-width="4" stroke-linejoin="round"/><path d="${l}" stroke="#231a35" stroke-opacity=".28"/><path d="M24 0H166L190 ${T}H0Z" fill="#fbf4e6" stroke="#231a35" stroke-width="4" stroke-linejoin="round"/><path d="M31 6H159L176 ${T-6}H14Z" fill="#f0694d"/></svg>`};
+function pilhao(k){
+  em=Math.max(4,Math.min(100,k));const p=$('pilhao');if(!p)return;const h=(104-em)*U/198;
+  p.style.setProperty('--desce',`calc(var(--pw)*${h})`);p.setAttribute('aria-valuenow',em);
+  p.innerHTML=`<div class="inf" style="bottom:0">${monte3d(104-em)}</div><div class="sup" style="bottom:calc(var(--pw)*${h})">${monte3d(em)}</div>`;
+}
+async function telaCorte(V){
+  const t=cena,meu=V.corta==='eu',outra=V.mesa.find(x=>x!=='eu'),N=E.regras.cartas,quem=x=>x==='eu'?'Você':esc(P(x).nome);
+  $('tela').className='jogo dando';
+  $('tela').innerHTML=`<div class="topo"><span class="g">Pontinho</span><button data-a="regras">Regras</button><button data-a="sair">Sair</button></div>
+  <section class="outra ${meu?'':'vez'}">${cara(outra)}<div><p class="balao">${meu?'Corta aí. Sem olhar.':'Agora eu corto.'}</p><div class="verso" aria-hidden="true">${'<i class="costas falta"></i>'.repeat(N)}</div></div></section>
+  <section class="meio"><p class="quemfaz" id="faz" role="status">${quem(V.embaralha)} embaralha</p><div class="emb">${'<i class="costas"></i>'.repeat(16)}</div></section>
+  <section class="eu ${meu?'vez':''}">${cara('eu')}<div><div class="g">${meu?'Você corta':'Você dá as cartas'}</div><p>${meu?'E leva a primeira carta.':'Quem corta leva a primeira.'}</p></div></section>
+  <section class="mao" style="--n:${N-1}">${Array(N).fill('<span class="ct falta"></span>').join('')}</section>
+  <div class="acoes"><button class="go" data-a="corta" disabled>${meu?'Cortar aqui':'Aguarde o corte'}</button></div>`;
+  if(!calmo()){
+    const is=[...document.querySelectorAll('.emb i')];
+    for(let r=0;r<2;r++){is.forEach((x,i)=>{const d=(i+r)%2?1:-1;x.animate([{translate:'0 0',rotate:'0deg'},{translate:`${d*78}px ${-i}px`,rotate:`${d*9}deg`,offset:.35},{translate:`${d*78}px ${-i}px`,rotate:`${d*9}deg`,offset:.5},{translate:'0 0',rotate:'0deg'}],{duration:620,delay:i*28,easing:'ease-in-out'})});await espera(1090);if(t!==cena)return}
+  }
+  document.querySelector('.emb').outerHTML=`<div class="pilhao junto" id="pilhao" ${meu?'role="slider" tabindex="0" aria-label="Onde cortar o baralho" aria-valuemin="4" aria-valuemax="100"':'aria-disabled="true"'}></div>`;
+  pilhao(52);
+  if(!meu){$('faz').textContent=quem(V.corta)+' corta';const j=robo(visao(E,V.corta));pilhao(j.em);if(!calmo()){await espera(600);if(t!==cena)return}return darCartas(V.corta,em)}
+  $('faz').textContent='Arraste para escolher o corte';$('pilhao').classList.remove('junto');document.querySelector('[data-a=corta]').disabled=false;
+  const p=$('pilhao'),poe=ev=>{const r=p.getBoundingClientRect(),e=r.width/198;pilhao(Math.round((ev.clientY-(r.bottom-(104*U+4)*e))/e/U))};
+  p.onpointerdown=ev=>{p.setPointerCapture(ev.pointerId);poe(ev)};p.onpointermove=ev=>{if(p.hasPointerCapture(ev.pointerId))poe(ev)};
+  p.onkeydown=ev=>{const d={ArrowUp:-4,ArrowLeft:-4,ArrowDown:4,ArrowRight:4}[ev.key];if(d){ev.preventDefault();pilhao(em+d)}};
+}
+async function darCartas(id,k){
+  const p=$('pilhao');if(p)p.onpointerdown=p.onpointermove=p.onkeydown=null;
+  // a partida ja fica valendo aqui; o resto e so desenho
+  jogar(E,id,{t:'corta',em:k});salva();if(calmo())return pintar();
+  const t=cena,meu=id==='eu',eus=[...document.querySelectorAll('.mao .ct')],eles=[...document.querySelectorAll('.verso i')],N=eus.length,so=()=>t!==cena;
+  document.querySelector('.acoes').innerHTML='<button class="go li" data-a="pula">Pular</button>';
+  eus.forEach((x,i)=>{x.outerHTML=carta(E.maos.eu[i],null,'span',`style="--k:${i-(N-1)/2}"`,'falta virada')});const mao=[...document.querySelectorAll('.mao .ct')];
+  const voa=(el,de,ms)=>{const a=de.getBoundingClientRect(),b=el.getBoundingClientRect();el.classList.remove('falta');
+    el.animate([{translate:`${a.left+a.width/2-b.left-b.width/2}px ${a.top+a.height*.2-b.top-b.height/2}px`,rotate:'-25deg'},{translate:'0 0',rotate:'0deg'}],{duration:ms,easing:'cubic-bezier(.2,.8,.4,1)'});
+    if(el.classList.contains('virada'))setTimeout(()=>{el.classList.remove('virada');el.animate([{scale:'0 1'},{scale:'1 1'}],{duration:130})},ms)};
+  const da=(x,i,de,ms)=>voa((x==='eu'?mao:eles)[i],de,ms);
+  p.classList.remove('junto');await espera(250);if(so())return;
+  p.classList.add('aberto');await espera(520);if(so())return;
+  $('faz').textContent=meu?'A primeira é sua':'A primeira é de '+P(id).nome;da(id,0,p.querySelector('.sup'),480);await espera(850);if(so())return;
+  $('faz').textContent=meu?P(E.embaralha).nome+' dá as cartas':'Você dá as cartas';
+  const ini=E.mesa.indexOf(id),inf=p.querySelector('.inf');
+  for(let i=1;i<N*2;i++){da(E.mesa[(ini+i)%2],i>>1,inf,260);await espera(145);if(so())return}
+  await espera(330);if(so())return;$('faz').textContent='O vira';p.classList.add('fecha');
+  document.querySelector('.dando .meio').insertAdjacentHTML('beforeend',carta(E.vira,null,'span','','viraf virada falta'));
+  voa(document.querySelector('.viraf'),inf,360);await espera(1350);if(so())return;pintar();
 }
 function depois(){novaC=null;salva();E.fim?bateu():pintar()}
 function vezRobo(){
@@ -231,6 +295,8 @@ document.addEventListener('click',ev=>{
     else if(a==='desce'){jogar(E,'eu',{t:a,cs:[...sel]});sel.clear();depois()}
     else if(a==='descarta'){const c=[...sel][0];jogar(E,'eu',{t:a,c});sel.clear();caiu=c;if(E.ult.multa)aviso('Era o coringa! Mais 30 para você.');depois()}
     else if(a==='bate'){jogar(E,'eu',{t:a});bateu()}
+    else if(a==='corta')darCartas('eu',em);
+    else if(a==='pula')pintar();
     else if(a==='segue'){jogar(E,'eu',{t:a});fala=sorte(FALA.inicio);salva();pintar();scrollTo(0,0)}
   }catch(x){aviso(x.message)}
 });

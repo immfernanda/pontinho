@@ -7,6 +7,7 @@ const nota=(m,v)=>{
 };
 const larga=(m,v)=>{let r=null;for(const c of m){const p=nota(m.filter(x=>x!==c),v)-Math.min(10,n(c))/20+(ehCoringa(c,v)?500:0);if(!r||p<r.p)r={p,c}}return r.c};
 export const robo=V=>{
+  if(V.fase==='corte')return{t:'corta',em:20+Math.floor(Math.random()*65)};
   const mesa=V.jogos.map(g=>g.cs);
   if(V.fase==='compra'){
     if(V.lixo!==null&&uso(V.mao,V.lixo,mesa,V.vira))return{t:'lixo'};
