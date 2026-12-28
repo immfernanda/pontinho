@@ -1,12 +1,21 @@
 // Partida de pontinho, sem tela e sem rede. O servidor vai usar este mesmo arquivo.
 // Quem joga so recebe visao(): a propria mao e a quantidade de cartas dos outros.
-import{REGRAS,embaralhar,distribuir,jogo,loucoComCoringa,encosta,plano,uso,soma,ehCoringa}from'./regras.mjs';
+import{REGRAS,embaralhar,jogo,loucoComCoringa,encosta,plano,uso,soma,ehCoringa}from'./regras.mjs';
 
 export const nova=(pessoas,R=REGRAS,rnd)=>dar({regras:R,pessoas:pessoas.map(p=>({...p})),pontos:Object.fromEntries(pessoas.map(p=>[p.id,0])),rodadas:[],comeca:0},rnd);
 const vivos=e=>e.pessoas.filter(p=>e.pontos[p.id]<e.regras.limite).map(p=>p.id);
+// Uma pessoa embaralha e a outra corta. Quem corta recebe a primeira carta e abre a rodada.
 const dar=(e,rnd)=>{
-  const ids=vivos(e),d=distribuir(ids.length,e.regras,rnd);
-  return Object.assign(e,{mesa:ids,vez:ids[e.comeca%ids.length],fase:'compra',turno:0,maos:Object.fromEntries(ids.map((x,i)=>[x,d.maos[i]])),vira:d.vira,monte:d.monte,lixo:[],jogos:[],multas:{},viraUsada:false,deve:null,ult:null,fim:null});
+  const ids=vivos(e),k=e.comeca%ids.length;
+  return Object.assign(e,{mesa:ids,corta:ids[k],embaralha:ids[(k+ids.length-1)%ids.length],vez:ids[k],fase:'corte',turno:0,baralho:embaralhar(rnd),corte:null,maos:Object.fromEntries(ids.map(x=>[x,[]])),vira:null,monte:[],lixo:[],jogos:[],multas:{},viraUsada:false,deve:null,ult:null,fim:null});
+};
+// O fim da lista e o topo do baralho. em: quantas cartas ficam no monte de cima.
+// Quem corta leva a de baixo do monte de cima; o resto sai do topo do monte de baixo, e o de cima vai para o fundo.
+const cortar=(e,em)=>{
+  const b=e.baralho,k=e.mesa.indexOf(e.corta),cima=b.slice(-em);
+  e.maos[e.corta].push(cima.shift());e.monte=[...cima,...b.slice(0,-em)];e.baralho=null;e.corte=em;
+  for(let i=1;i<e.regras.cartas*e.mesa.length;i++)e.maos[e.mesa[(k+i)%e.mesa.length]].push(e.monte.pop());
+  e.vira=e.monte.pop();e.fase='compra';return e;
 };
 const erro=t=>{throw new Error(t)};
 // b: quem bateu, ou null quando alguem estourou na multa
@@ -18,11 +27,16 @@ const encerra=(e,b)=>{
 };
 const pega=(e,id,cs)=>{const m=e.maos[id];if(!Array.isArray(cs)||!cs.length||new Set(cs).size!==cs.length||cs.some(c=>!m.includes(c)))erro('Essa carta não está na sua mão.');return m.filter(c=>!cs.includes(c))};
 
-// jogadas: {t:'monte'} {t:'lixo'} {t:'vira'} {t:'desce',cs} {t:'poe',j,cs} {t:'descarta',c} {t:'bate'} {t:'segue'}
+// jogadas: {t:'corta',em} {t:'monte'} {t:'lixo'} {t:'vira'} {t:'desce',cs} {t:'poe',j,cs} {t:'descarta',c} {t:'bate'} {t:'segue'}
 export const jogar=(e,id,j,rnd)=>{
   if(j.t==='segue'){if(e.fase!=='fim')erro('A rodada não acabou.');e.comeca++;return dar(e,rnd)}
   if(e.fase==='fim'||e.fase==='acabou')erro('A rodada acabou.');
   if(id!==e.vez)erro('Não é a sua vez.');
+  if(e.fase==='corte'){
+    if(j.t!=='corta')erro('Primeiro corte o baralho.');
+    if(!Number.isInteger(j.em)||j.em<1||j.em>=e.baralho.length)erro('Corte no meio do baralho.');
+    return cortar(e,j.em);
+  }
   const m=e.maos[id],V=e.vira,R=e.regras,mesa=e.jogos.map(g=>g.cs);
   // do lixo, ou o vira para quem abre a rodada: so para descer na hora
   if(j.t==='lixo'||j.t==='vira'){
@@ -67,4 +81,4 @@ export const jogar=(e,id,j,rnd)=>{
   e.vez=e.mesa[(e.mesa.indexOf(id)+1)%e.mesa.length];e.fase='compra';return e;
 };
 
-export const visao=(e,id)=>({eu:id,pessoas:e.pessoas,pontos:e.pontos,limite:e.regras.limite,mesa:e.mesa,vez:e.vez,fase:e.fase,turno:e.turno,vira:e.vira,viraLivre:!e.turno&&!e.viraUsada,viraUsada:e.viraUsada,mao:e.maos[id]||[],cartas:Object.fromEntries(e.mesa.map(x=>[x,e.maos[x].length])),jogos:e.jogos,monte:e.monte.length,lixo:e.lixo.at(-1)??null,pilha:e.lixo.slice(-3),deve:e.deve,ult:e.ult,fim:e.fim,rodadas:e.rodadas});
+export const visao=(e,id)=>({eu:id,pessoas:e.pessoas,pontos:e.pontos,limite:e.regras.limite,mesa:e.mesa,vez:e.vez,fase:e.fase,corta:e.corta,embaralha:e.embaralha,corte:e.corte,turno:e.turno,vira:e.vira,viraLivre:!e.turno&&!e.viraUsada,viraUsada:e.viraUsada,mao:e.maos[id]||[],cartas:Object.fromEntries(e.mesa.map(x=>[x,e.maos[x].length])),jogos:e.jogos,monte:e.monte.length,lixo:e.lixo.at(-1)??null,pilha:e.lixo.slice(-3),deve:e.deve,ult:e.ult,fim:e.fim,rodadas:e.rodadas});
