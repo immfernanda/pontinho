@@ -2,7 +2,8 @@
 // Quem joga so recebe visao(): a propria mao e a quantidade de cartas dos outros.
 import{REGRAS,embaralhar,jogo,loucoComCoringa,encosta,troca,plano,uso,soma,ehCoringa}from'./regras.mjs';
 
-export const nova=(pessoas,R=REGRAS,rnd)=>dar({regras:R,pessoas:pessoas.map(p=>({...p})),pontos:Object.fromEntries(pessoas.map(p=>[p.id,0])),rodadas:[],comeca:0},rnd);
+// comeca: posicao de quem corta e abre a primeira rodada
+export const nova=(pessoas,R=REGRAS,rnd,comeca=0)=>dar({regras:R,pessoas:pessoas.map(p=>({...p})),pontos:Object.fromEntries(pessoas.map(p=>[p.id,0])),rodadas:[],comeca},rnd);
 const vivos=e=>e.pessoas.filter(p=>e.pontos[p.id]<e.regras.limite).map(p=>p.id);
 // Uma pessoa embaralha e a outra corta. Quem corta recebe a primeira carta e abre a rodada.
 const dar=(e,rnd)=>{
@@ -27,10 +28,11 @@ const encerra=(e,b)=>{
 };
 const pega=(e,id,cs)=>{const m=e.maos[id];if(!Array.isArray(cs)||!cs.length||new Set(cs).size!==cs.length||cs.some(c=>!m.includes(c)))erro('Essa carta não está na sua mão.');return m.filter(c=>!cs.includes(c))};
 
-// jogadas: {t:'corta',em} {t:'monte'} {t:'lixo'} {t:'vira'} {t:'desce',cs} {t:'poe',j,cs} {t:'troca',j,cs:[c]} {t:'descarta',c} {t:'bate'} {t:'segue'}
+// jogadas: {t:'embaralha'} {t:'corta',em} {t:'monte'} {t:'lixo'} {t:'vira'} {t:'desce',cs} {t:'poe',j,cs} {t:'troca',j,cs:[c]} {t:'descarta',c} {t:'bate'} {t:'segue'}
 export const jogar=(e,id,j,rnd)=>{
   if(j.t==='segue'){if(e.fase!=='fim')erro('A rodada não acabou.');e.comeca++;return dar(e,rnd)}
   if(e.fase==='fim'||e.fase==='acabou')erro('A rodada acabou.');
+  if(j.t==='embaralha'){if(e.fase!=='corte'||id!==e.embaralha)erro('Não é você quem embaralha.');e.baralho=embaralhar(rnd);return e}
   if(id!==e.vez)erro('Não é a sua vez.');
   if(e.fase==='corte'){
     if(j.t!=='corta')erro('Primeiro corte o baralho.');
